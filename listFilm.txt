@@ -1,20 +1,20 @@
-Inside Out 2#Animation, Adventure, Comedy#2024#8.0#SU#96
-Deadpool & Wolverine#Action, Adventure, Comedy#2024#8.5#17+#125
-Despicable Me 4#Animation, Comedy, Family#2024#7.2#SU#95
-Moana 2#Animation, Adventure, Musical#2024#7.8#SU#103
-Dune: Part Two#Science Fiction, Adventure#2024#8.3#13+#165
-Wicked#Fantasy, Musical#2024#7.5#13+#140
-Godzilla x Kong: The New Empire#Action, Science Fiction#2024#6.9#13+#130
-Kung Fu Panda 4#Animation, Action, Comedy#2024#7.0#SU#100
-Mufasa: The Lion King#Animation, Drama#2024#7.4#SU#118
-Sonic the Hedgehog 3#Animation, Action, Adventure#2024#7.1#SU#110
-Captain America: Brave New World#Action, Adventure, Science Fiction#2025#8.2#13+#150
-Ne Zha 2#Animation, Fantasy, Adventure#2025#8.5#SU#144
-Snow White#Fantasy, Musical#2025#7.0#SU#120
-One of Them Days#Comedy#2025#7.5#13+#110
-Mickey 17#Science Fiction#2025#7.8#13+#130
-The Monkey#Horror, Comedy#2025#6.5#17+#100
-Paddington in Peru#Animation, Adventure, Family#2025#7.9#SU#95
-Warfare#Drama, War#2025#9.2#17+#140
-Sinners#Action, Crime#2025#7.0#17+#115
-Snowblind#Science Fiction, Thriller#2025#8.0#13+#105
+713#Inside Out 2#Animation, Adventure, Comedy#2024#8.0#SU#96
+128#Deadpool & Wolverine#Action, Adventure, Comedy#2024#8.5#17+#125
+604#Despicable Me 4#Animation, Comedy, Family#2024#7.2#SU#95
+487#Moana 2#Animation, Adventure, Musical#2024#7.8#SU#103
+342#Dune: Part Two#Science Fiction, Adventure#2024#8.3#13+#165
+809#Wicked#Fantasy, Musical#2024#7.5#13+#140
+237#Godzilla x Kong: The New Empire#Action, Science Fiction#2024#6.9#13+#130
+951#Kung Fu Panda 4#Animation, Action, Comedy#2024#7.0#SU#100
+516#Mufasa: The Lion King#Animation, Drama#2024#7.4#SU#118
+778#Sonic the Hedgehog 3#Animation, Action, Adventure#2024#7.1#SU#110
+392#Captain America: Brave New World#Action, Adventure, Science Fiction#2025#8.2#13+#150
+184#Ne Zha 2#Animation, Fantasy, Adventure#2025#8.5#SU#144
+830#Snow White#Fantasy, Musical#2025#7.0#SU#120
+271#One of Them Days#Comedy#2025#7.5#13+#110
+665#Mickey 17#Science Fiction#2025#7.8#13+#130
+958#The Monkey#Horror, Comedy#2025#6.5#17+#100
+112#Paddington in Peru#Animation, Adventure, Family#2025#7.9#SU#95
+510#Warfare#Drama, War#2025#9.2#17+#140
+361#Sinners#Action, Crime#2025#7.0#17+#115
+721#Snowblind#Science Fiction, Thriller#2025#8.0#13+#105
