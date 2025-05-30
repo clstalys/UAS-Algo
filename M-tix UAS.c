@@ -130,6 +130,17 @@ Bioskop *loadTheaters()
     fclose(fp);
     return head;
 }
+
+//BST, searching (lys)
+Bioskop* searchBioskop(Bioskop* root, const char* targetName) {
+    if (root == NULL) return NULL;
+
+    int cmp = strcmp(targetName, root->bioskopName);
+    if (cmp == 0) return root;
+    else if (cmp < 0) return searchBioskop(root->prev, targetName); // kiri
+    else return searchBioskop(root->next, targetName); // kanan
+}
+
 void freeTheaterList(struct Bioskop *head);
 
 // function untuk main menu; main menu 3: Film yang sedang tayang & File Processing listFilm.txt
@@ -171,6 +182,77 @@ struct Film *loadFilm()
     fclose(file);
     return head;
 }
+
+//searching film by ID using interpolation
+int getFilmCount(struct Film* head) {
+    int count = 0;
+    while (head) {
+        count++;
+        head = head->next;
+    }
+    return count;
+}
+
+void linkedListToArray(struct Film* head, struct Film** array) {
+    int i = 0;
+    while (head) {
+        array[i++] = head;
+        head = head->next;
+    }
+}
+
+//quicksort untuk sorting dalam NOMOR 4, SEARCHING
+void swap(struct Film **a, struct Film **b) {
+    struct Film *temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+int partition(struct Film *arr[], int low, int high) {
+    int pivot = arr[high]->filmID;
+    int i = low - 1;
+
+    for (int j = low; j < high; j++) {
+        if (arr[j]->filmID < pivot) {
+            i++;
+            swap(&arr[i], &arr[j]);
+        }
+    }
+    swap(&arr[i + 1], &arr[high]);
+    return i + 1;
+}
+
+void quickSort(struct Film *arr[], int low, int high) {
+    if (low < high) {
+        int pi = partition(arr, low, high);
+        quickSort(arr, low, pi - 1);
+        quickSort(arr, pi + 1, high);
+    }
+}
+
+struct Film* interpolationSearch(struct Film** arr, int n, int key) {
+    int low = 0, high = n - 1;
+
+    while (low <= high && key >= arr[low]->filmID && key <= arr[high]->filmID) {
+        if (low == high) {
+            if (arr[low]->filmID == key)
+                return arr[low];
+            return NULL;
+        }
+
+        int pos = low + (((double)(high - low) / (arr[high]->filmID - arr[low]->filmID)) * (key - arr[low]->filmID));
+
+        if (arr[pos]->filmID == key)
+            return arr[pos];
+        if (arr[pos]->filmID < key)
+            low = pos + 1;
+        else
+            high = pos - 1;
+    }
+
+    return NULL;
+}
+
 void freeFilmList(struct Film *head);
 
 // function untuk main menu; main menu 4: Membeli tiket (Memilih jam, tempat duduk dan metode pembayaran)
@@ -562,7 +644,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
              printf("2. Insert New Movie Theater\n"); //BST, farel
              printf("3. Delete Movie Theater\n"); //BST, simul hapus leaf node, node dgn 1 child dan 2 child, farel
              printf("4. Sort (Descending)\n"); //sorting, pilih sendiri mau sort apa, olin
-             printf("5. Search Movie Theater\n"); //BST, lys
+             printf("5. Search Movie Theater by Name\n"); //BST, lys
              printf("6. Back\n");
              scanf("%d", &pilihTheater);
              
@@ -589,10 +671,22 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 //function sort descending 
              }
              else if (pilihTheater == 5) {
-                //function search
+                char namaBioskop[50];
+                printf("Enter the name of the cinema to search: ");
+                scanf(" %[^\n]", namaBioskop);
+
+                Bioskop* found = searchBioskop(bioskopRoot, namaBioskop);
+                if (found) {
+                    printf("Found!\n");
+                    printf("Name: %s\nAddress: %s\nMall: %s\nPhone: %s\n", 
+                        found->bioskopName, found->bioskopAddress, 
+                        found->bioskopMall, found->numberPhone);
+                } else {
+                    printf("Not found.\n");
+                }
              }
              else {
-                printf("Berhasil kembali ke menu sebelumnya.\n");
+                printf("Back.\n");
              }
             freeTheaterList(bioskopList);
             break;
@@ -601,7 +695,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
              printf("\nMovies!\n");
              printf("1. Top Movie Rating\n"); //Binary heap, jes
              printf("2. Sort (Ascending)\n"); //sorting, pilih sendiri mau sort apa, olin
-             printf("3. Search Movie by ID using ...\n"); //pilih algoritma searching, lys
+             printf("3. Search Movie by ID using Interpolation\n"); //searching, lys
              printf("4. Back\n");
              scanf("%d", &pilihMovie);
 
@@ -622,7 +716,24 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 //function sort ascending
              }
              else if (pilihMovie == 3) {
-                //function search movie
+                int filmCount = getFilmCount(filmList);
+                struct Film* filmArray[filmCount];
+                linkedListToArray(filmList, filmArray);
+
+                quickSort(filmArray, 0, filmCount - 1); //untuk searching, BUKAN NOMOR 3
+
+                int idTarget;
+                printf("Enter the film ID to search: ");
+                scanf("%d", &idTarget);
+
+                struct Film* result = interpolationSearch(filmArray, filmCount, idTarget);
+                if (result) {
+                    printf("Found!\n");
+                    printf("Film: %s (%d)\nGenre: %s\nRating: %.1f\n", 
+                        result->filmTitle, result->tahun, result->genre, result->rating);
+                } else {
+                    printf("Film not found.\n");
+                }
              }
              else {
                 //balik ke main menu 
