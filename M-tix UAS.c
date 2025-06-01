@@ -16,6 +16,7 @@ struct UserNode
     struct UserNode *next;
 };
 
+
 typedef struct Bioskop
 {
     char bioskopName[50];
