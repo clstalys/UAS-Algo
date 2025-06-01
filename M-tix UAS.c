@@ -230,6 +230,89 @@ void quickSort(struct Film *arr[], int low, int high) {
     }
 }
 
+
+int getBioskopCount(Bioskop *head) {
+    int count = 0;
+    while (head != NULL) {
+        count++;
+        head = head->next;
+    }
+    return count;
+}
+
+void bioskopToArray(Bioskop *head, Bioskop **arr) {
+    int i = 0;
+    while (head != NULL) {
+        arr[i++] = head;
+        head = head->next;
+    }
+}
+
+// mergesort untuk sort Descending
+void mergeBioskop(Bioskop **arr, int l, int m, int r) {
+    int n1 = m - l + 1;
+    int n2 = r - m;
+
+    Bioskop *L[n1], *R[n2];
+
+    for (int i = 0; i < n1; i++) L[i] = arr[l + i];
+    for (int j = 0; j < n2; j++) R[j] = arr[m + 1 + j];
+
+    int i = 0, j = 0, k = l;
+
+    while (i < n1 && j < n2) {
+        if (strcmp(L[i]->bioskopName, R[j]->bioskopName) > 0) {
+            arr[k++] = L[i++];
+        } else {
+            arr[k++] = R[j++];
+        }
+    }
+
+    while (i < n1) arr[k++] = L[i++];
+    while (j < n2) arr[k++] = R[j++];
+}
+
+void mergeSortBioskop(Bioskop **arr, int l, int r) {
+    if (l < r) {
+        int m = l + (r - l) / 2;
+        mergeSortBioskop(arr, l, m);
+        mergeSortBioskop(arr, m + 1, r);
+        mergeBioskop(arr, l, m, r);
+    }
+}
+
+//mergesort untuk sort Ascending
+void mergeFilm(struct Film **arr, int l, int m, int r) {
+    int n1 = m - l + 1;
+    int n2 = r - m;
+
+    struct Film *L[n1], *R[n2];
+
+    for (int i = 0; i < n1; i++) L[i] = arr[l + i];
+    for (int j = 0; j < n2; j++) R[j] = arr[m + 1 + j];
+
+    int i = 0, j = 0, k = l;
+
+    while (i < n1 && j < n2) {
+        if (strcmp(L[i]->filmTitle, R[j]->filmTitle) < 0)
+            arr[k++] = L[i++];
+        else
+            arr[k++] = R[j++];
+    }
+
+    while (i < n1) arr[k++] = L[i++];
+    while (j < n2) arr[k++] = R[j++];
+}
+
+void mergeSortFilm(struct Film **arr, int l, int r) {
+    if (l < r) {
+        int m = l + (r - l) / 2;
+        mergeSortFilm(arr, l, m);
+        mergeSortFilm(arr, m + 1, r);
+        mergeFilm(arr, l, m, r);
+    }
+}
+
 struct Film* interpolationSearch(struct Film** arr, int n, int key) {
     int low = 0, high = n - 1;
 
@@ -667,9 +750,23 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
              else if (pilihTheater == 3) {
                 //function delete movie 
              }
-             else if (pilihTheater == 4) {
-                //function sort descending 
-             }
+            else if (pilihTheater == 4) {
+                int count = getBioskopCount(bioskopList);
+                if (count == 0) {
+                    printf("No theaters available.\n");
+                } else {
+                    Bioskop *arr[count];
+                    bioskopToArray(bioskopList, arr);
+                    mergeSortBioskop(arr, 0, count - 1);
+
+                    printf("\nSorted Theater List (Descending by Name):\n");
+                    for (int i = 0; i < count; i++) {
+                        printf("%d. %s - %s - %s - %s\n", i + 1,
+                            arr[i]->bioskopName, arr[i]->bioskopMall,
+                            arr[i]->bioskopAddress, arr[i]->numberPhone);
+                    }
+                }
+            }
              else if (pilihTheater == 5) {
                 char namaBioskop[50];
                 printf("Enter the name of the cinema to search: ");
@@ -711,10 +808,26 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 else if (pilihList2 == 2) //function insert new movie using binary heap
                 else if (pilihList2 == 3) //function delete data teratas pakai heap
                 else //balik ke movies
-             }
-             else if (pilihMovie == 2) {
-                //function sort ascending
-             }
+            }
+            else if (pilihMovie == 2) {
+                int filmCount = getFilmCount(filmList);
+                if (filmCount == 0) {
+                    printf("No films available.\n");
+                } else {
+                    struct Film* filmArray[filmCount];
+                    linkedListToArray(filmList, filmArray);
+
+                    mergeSortFilm(filmArray, 0, filmCount - 1); // Ascending berdasarkan judul
+
+                    printf("\nSorted Movie List (Ascending by Title):\n");
+                    for (int i = 0; i < filmCount; i++) {
+                        printf("ID: %d\nTitle: %s\nGenre: %s\nYear: %d\nRating: %.1f\nAge: %s\nDuration: %d minutes\n\n",
+                            filmArray[i]->filmID, filmArray[i]->filmTitle, filmArray[i]->genre,
+                            filmArray[i]->tahun, filmArray[i]->rating,
+                            filmArray[i]->batasUmur, filmArray[i]->durasi);
+                    }
+                }
+            }
              else if (pilihMovie == 3) {
                 int filmCount = getFilmCount(filmList);
                 struct Film* filmArray[filmCount];
