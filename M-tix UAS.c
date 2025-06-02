@@ -800,9 +800,9 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
              printf("\nMovie Theaters!\n");
              printf("1. Movie List\n"); //BST, farel
              printf("2. Insert New Movie Theater\n"); //BST, farel
-             printf("3. Delete Movie Theater\n"); //BST, simul hapus leaf node, node dgn 1 child dan 2 child, farel
-             printf("4. Sort (Descending)\n"); //sorting, pilih sendiri mau sort apa, olin
-             printf("5. Search Movie Theater by Name\n"); //BST, lys
+             printf("3. Delete Movie Theater\n"); //BST, simul hapus leaf node, node dgn 1 child dan 2 child, farel (simul di laporan)
+             printf("4. Sort (Descending)\n"); 
+             printf("5. Search Movie Theater by Name\n"); 
              printf("6. Back\n");
              scanf("%d", &pilihTheater);
              
@@ -865,9 +865,9 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
         case 3:
             struct Film *filmList = loadFilm();
              printf("\nMovies!\n");
-             printf("1. Top Movie Rating\n"); //Binary heap, jes
-             printf("2. Sort (Ascending)\n"); //sorting, pilih sendiri mau sort apa, olin
-             printf("3. Search Movie by ID using Interpolation\n"); //searching, lys
+             printf("1. Top Movie Rating\n"); 
+             printf("2. Sort (Ascending)\n"); 
+             printf("3. Search Movie by ID using Interpolation\n"); 
              printf("4. Back\n");
              scanf("%d", &pilihMovie);
 
@@ -888,31 +888,29 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 printf("4. Back\n");
                 scanf("%d", &pilihList2);
 
-                if (pilihList2 == 1) {  //function yang nampilin list movie by rating (max heap)
+                if (pilihList2 == 1) {  
                     printFilmHeap();
-                } else if (pilihList2 == 2) {  //function insert new movie using binary heap
+                } else if (pilihList2 == 2) {  
                     char title[100], genre[100], ageLimit[10];
                     int year, durasi;
                     float rating;
                     getchar();
-                    printf("Enter film title: "); fgets(title, 100, stdin); title[strcspn(title, "\n")] = 0;
-                    printf("Enter genre: "); fgets(genre, 100, stdin); genre[strcspn(genre, "\n")] = 0;
-                    printf("Enter year: "); scanf("%d", &year);
-                    printf("Enter rating: "); scanf("%f", &rating);
-                    printf("Enter age limit: "); scanf("%s", ageLimit);
+                    printf("Enter film title        : "); fgets(title, 100, stdin); title[strcspn(title, "\n")] = 0;
+                    printf("Enter genre             : "); fgets(genre, 100, stdin); genre[strcspn(genre, "\n")] = 0;
+                    printf("Enter year              : "); scanf("%d", &year);
+                    printf("Enter rating            : "); scanf("%f", &rating);
+                    printf("Enter age limit         : "); scanf("%s", ageLimit);
                     printf("Enter duration (minutes): "); scanf("%d", &durasi);
 
                     struct Film *newFilm = buatNode(999, title, genre, year, rating, ageLimit, durasi);
                     insertFilmToHeap(newFilm);
                     printf("Film inserted to heap successfully.\n");
-                } else if (pilihList2 == 3) {  //function delete data teratas pakai heap
+                } else if (pilihList2 == 3) { 
                     deleteTopMovie();
                 } else {
                     printf("Returning to movie menu...\n");
                 }
             }
-
-
             else if (pilihMovie == 2) {
                 int filmCount = getFilmCount(filmList);
                 if (filmCount == 0) {
@@ -921,7 +919,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                     struct Film* filmArray[filmCount];
                     linkedListToArray(filmList, filmArray);
 
-                    mergeSortFilm(filmArray, 0, filmCount - 1); // Ascending berdasarkan judul
+                    mergeSortFilm(filmArray, 0, filmCount - 1);
 
                     printf("\nSorted Movie List (Ascending by Title):\n");
                     for (int i = 0; i < filmCount; i++) {
