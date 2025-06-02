@@ -19,6 +19,7 @@ struct UserNode
 
 typedef struct Bioskop
 {
+    int bioskopID;
     char bioskopName[50];
     char bioskopAddress[100];
     char bioskopMall[50];
@@ -103,6 +104,7 @@ Bioskop *loadTheaters()
     }
     struct Bioskop *head = NULL, *tail = NULL;
     char line[250];
+    int idCounter = 1;
     while (fgets(line, sizeof(line), fp))
     {
         struct Bioskop *newNode = (struct Bioskop *)malloc(sizeof(struct Bioskop));
@@ -117,6 +119,8 @@ Bioskop *loadTheaters()
                                                          newNode->bioskopMall,
                                                          newNode->bioskopAddress, 
                                                          newNode->numberPhone);
+        newNode->bioskopID = idCounter++; 
+        
         newNode->next = NULL;
 
         if (head == NULL) {
@@ -250,35 +254,17 @@ void bioskopToArray(Bioskop *head, Bioskop **arr) {
 }
 
 // mergesort untuk sort Descending
-void mergeBioskop(Bioskop **arr, int l, int m, int r) {
-    int n1 = m - l + 1;
-    int n2 = r - m;
+void insertionSortBioskopByIDDesc(Bioskop **arr, int n) {
+    for (int i = 1; i < n; i++) {
+        Bioskop *key = arr[i];
+        int j = i - 1;
 
-    Bioskop *L[n1], *R[n2];
-
-    for (int i = 0; i < n1; i++) L[i] = arr[l + i];
-    for (int j = 0; j < n2; j++) R[j] = arr[m + 1 + j];
-
-    int i = 0, j = 0, k = l;
-
-    while (i < n1 && j < n2) {
-        if (strcmp(L[i]->bioskopName, R[j]->bioskopName) > 0) {
-            arr[k++] = L[i++];
-        } else {
-            arr[k++] = R[j++];
+        while (j >= 0 && arr[j]->bioskopID < key->bioskopID) {
+            arr[j + 1] = arr[j];
+            j--;
         }
-    }
 
-    while (i < n1) arr[k++] = L[i++];
-    while (j < n2) arr[k++] = R[j++];
-}
-
-void mergeSortBioskop(Bioskop **arr, int l, int r) {
-    if (l < r) {
-        int m = l + (r - l) / 2;
-        mergeSortBioskop(arr, l, m);
-        mergeSortBioskop(arr, m + 1, r);
-        mergeBioskop(arr, l, m, r);
+        arr[j + 1] = key;
     }
 }
 
@@ -832,9 +818,9 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 } else {
                     Bioskop *arr[count];
                     bioskopToArray(bioskopList, arr);
-                    mergeSortBioskop(arr, 0, count - 1);
+                    insertionSortBioskopByIDDesc(arr, count);
 
-                    printf("\nSorted Theater List (Descending by Name):\n");
+                    printf("\nSorted Theater List (Descending by ID):\n");
                     for (int i = 0; i < count; i++) {
                         printf("%d. %s - %s - %s - %s\n", i + 1,
                             arr[i]->bioskopName, arr[i]->bioskopMall,
