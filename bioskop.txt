@@ -1,19 +1,19 @@
-Aeon Mall BSD City XXI#Aeon Mall BSD City Lt.3#Jl. Raya BSD Utama Boulevard Barat Kec. Pagedangan Kab. Tangerang#02129168366
-Alam Sutera XXI#Mall Alam Sutera Lt.2#Jl. Jalur Sutera 30D/18 Alam Sutera, Serpong Tangerang#02130448331
-Bale Kota XXI#Mal Bale Kota Lt.2#Jl. Jendral Sudirman KM 10 Tangerang#02129668521
-Bandara City Mall XXI#Bandara City Mall Lt.2#Jl. Perancis Raya, Dadap, Kec. Kosambi Kab. Tangerang#02150632121
-Bintaro XXI#Bintaro Mall Lt.3#3 Jl. Bintaro Utama 3A#0217355371
-Bintaro XChange XXI#Bintaro Jaya XChange Mall Lt.1#Jl. Boulevard Bintaro Jaya Sektor 7 Blok 0-2#02129864824
-Bintaro XChange 2 XXI#Mall Bintaro Xchange 2 Lt.1#Jl.Tegal Rotan Raya Jln. Lkr. Jaya No. 24, Pd. Jaya Kec. Ps. Aren#02139732921
-BSD XXI#BSD Plaza Lt.2#Jl. Raya Serpong Sektor IV, BSD Tangerang#0215372704
-CBD Ciledug XXI#CBD Ciledug Lantai Atas#Jl. HOS Cokroaminoto No. 93 Tangerang#02173452221
-Cikupa XXI#Ramayana Cikupa Lt.2#Jl. Raya Serang No. 100 Cikupa, Tangerang#02159646121
-Ciplaz Ciledug XXI#Ramayana Lt.1#Jl. Hos Cokroaminoto No. 38B Sudimara Timur Kec. Ciledung#02127563894
-Icon Walk XXI#Icon Walk Lt.3#Jl. Raya Merdeka No.1 Cimone Jaya, Tangerang#02155728167
-Living World XXI#Living World Lt.2#Jl Alam Sutera Boulevard Kav.21 Alam Sutera, Serpong#02153125569
-Lotte Bintaro XXI#Mal Lotte Bintaro Lt.3#Jl. MH Thamrin CBD Area Kav Blok B7/01 Tangerang Selatan#02129310921
-Summarecon Mall Serpong XXI#Summarecon Mal Lt.3#Jl. Bulevar Gading Serpong. Tangerang#02154202621
-Supermal Karawaci XXI#Supermal Karawaci#Jl. Bulevar Diponegoro No.105, Bencongan, Kec. Klp. Dua, Kabupaten Tangerang#02154212354
-Tangcity XXI#Tang City Mall Lt.2#Tangerang City Jl. Jend Sudirman No.1 Tangerang#02129309581
-The Breeze XXI#BSD City Lantai Dasar#Jl. Grand Boulevard BSD Green Office Park Tangerang Selatan#02129580094
-Transpark Bintaro 7 XXI#Transpark Mall Bintaro Lt.4#Jl. Prof. DR. Satrio No.5, Pd. Jaya Tangerang Selatan#02139700559
+1#Aeon Mall BSD City XXI#Aeon Mall BSD City Lt.3#Jl. Raya BSD Utama Boulevard Barat Kec. Pagedangan Kab. Tangerang#02129168366
+2#Alam Sutera XXI#Mall Alam Sutera Lt.2#Jl. Jalur Sutera 30D/18 Alam Sutera, Serpong Tangerang#02130448331
+3#Bale Kota XXI#Mal Bale Kota Lt.2#Jl. Jendral Sudirman KM 10 Tangerang#02129668521
+4#Bandara City Mall XXI#Bandara City Mall Lt.2#Jl. Perancis Raya, Dadap, Kec. Kosambi Kab. Tangerang#02150632121
+5#Bintaro XXI#Bintaro Mall Lt.3#3 Jl. Bintaro Utama 3A#0217355371
+6#Bintaro XChange XXI#Bintaro Jaya XChange Mall Lt.1#Jl. Boulevard Bintaro Jaya Sektor 7 Blok 0-2#02129864824
+7#Bintaro XChange 2 XXI#Mall Bintaro Xchange 2 Lt.1#Jl.Tegal Rotan Raya Jln. Lkr. Jaya No. 24, Pd. Jaya Kec. Ps. Aren#02139732921
+8#BSD XXI#BSD Plaza Lt.2#Jl. Raya Serpong Sektor IV, BSD Tangerang#0215372704
+9#CBD Ciledug XXI#CBD Ciledug Lantai Atas#Jl. HOS Cokroaminoto No. 93 Tangerang#02173452221
+10#Cikupa XXI#Ramayana Cikupa Lt.2#Jl. Raya Serang No. 100 Cikupa, Tangerang#02159646121
+11#Ciplaz Ciledug XXI#Ramayana Lt.1#Jl. Hos Cokroaminoto No. 38B Sudimara Timur Kec. Ciledung#02127563894
+12#Icon Walk XXI#Icon Walk Lt.3#Jl. Raya Merdeka No.1 Cimone Jaya, Tangerang#02155728167
+13#Living World XXI#Living World Lt.2#Jl Alam Sutera Boulevard Kav.21 Alam Sutera, Serpong#02153125569
+14#Lotte Bintaro XXI#Mal Lotte Bintaro Lt.3#Jl. MH Thamrin CBD Area Kav Blok B7/01 Tangerang Selatan#02129310921
+15#Summarecon Mall Serpong XXI#Summarecon Mal Lt.3#Jl. Bulevar Gading Serpong. Tangerang#02154202621
+16#Supermal Karawaci XXI#Supermal Karawaci#Jl. Bulevar Diponegoro No.105, Bencongan, Kec. Klp. Dua, Kabupaten Tangerang#02154212354
+17#Tangcity XXI#Tang City Mall Lt.2#Tangerang City Jl. Jend Sudirman No.1 Tangerang#02129309581
+18#The Breeze XXI#BSD City Lantai Dasar#Jl. Grand Boulevard BSD Green Office Park Tangerang Selatan#02129580094
+19#Transpark Bintaro 7 XXI#Transpark Mall Bintaro Lt.4#Jl. Prof. DR. Satrio No.5, Pd. Jaya Tangerang Selatan#02139700559

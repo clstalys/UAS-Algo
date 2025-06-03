@@ -114,8 +114,9 @@ Bioskop *loadTheaters()
             fclose(fp);
             return head;
         }
-
-        sscanf(line, "%49[^#]#%49[^#]#%99[^#]#%19[^\n]", newNode->bioskopName, 
+        int id;
+        sscanf(line, "%d#%49[^#]#%49[^#]#%99[^#]#%19[^\n]", &id,
+                                                        newNode->bioskopName, 
                                                          newNode->bioskopMall,
                                                          newNode->bioskopAddress, 
                                                          newNode->numberPhone);
@@ -166,11 +167,12 @@ struct Film *loadFilm()
     while (fgets(line, sizeof(line), file))
     {
         char filmTitle[100], genre[100], batasUmur[10];
-        int tahun, durasi;
+        int filmID, tahun, durasi;
         float rating;
 
-        sscanf(line, "%d%[^#]#%[^#]#%d#%f#%[^#]#%d", &filmID, filmTitle, genre, &tahun, &rating, batasUmur, &durasi);
-        struct Film *nodeBaru = buatNode(filmID_counter++, filmTitle, genre, tahun, rating, batasUmur, durasi);
+        sscanf(line, "%d#%99[^#]#%99[^#]#%d#%f#%9[^#]#%d", &filmID, filmTitle, genre, &tahun, &rating, batasUmur, &durasi);
+       struct Film *nodeBaru = buatNode(filmID, filmTitle, genre, tahun, rating, batasUmur, durasi);
+
 
         if (head == NULL)
         {
@@ -253,7 +255,7 @@ void bioskopToArray(Bioskop *head, Bioskop **arr) {
     }
 }
 
-// mergesort untuk sort Descending
+// insertion sort untuk sort Descending
 void insertionSortBioskopByIDDesc(Bioskop **arr, int n) {
     for (int i = 1; i < n; i++) {
         Bioskop *key = arr[i];
@@ -484,6 +486,7 @@ int topUpPoints(AppState *state, int method)
 
 int calculatePromoPrice(AppState *state);
 
+int rewardPoints = 50;
 void prosesPembelianTiket(struct UserNode *currentUser, struct UserNode *head, 
                           AppState *state, const char *bioskop, 
                           const char *film)
@@ -833,7 +836,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 printf("Enter the name of the cinema to search: ");
                 scanf(" %[^\n]", namaBioskop);
 
-                Bioskop* found = searchBioskop(bioskopRoot, namaBioskop);
+                Bioskop* found = searchBioskop(bioskopList, namaBioskop);
                 if (found) {
                     printf("Found!\n");
                     printf("Name: %s\nAddress: %s\nMall: %s\nPhone: %s\n", 
@@ -946,7 +949,8 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 printf("Please select a theater and a movie first before purchasing a ticket.\n");
                 break;
             }        
-            prosesPembelianTiket(currentUser, head, selectedBioskop, selectedFilm);
+            AppState appState = { currentUser->balance };
+prosesPembelianTiket(currentUser, head, &appState, selectedBioskop, selectedFilm);
             break;
         case 5:
             printf("Exiting...\n");
