@@ -802,10 +802,16 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 printf("4. Back\n");
                 scanf("%d", &pilihList);
 
-                if (pilihList == 1) //function pre order
-                else if (pilihList == 2) //function in order
-                else if (pilihList == 3) //function post order
-                else //balik ke movie theaters
+                if (pilihList == 1) {
+                    //function pre order
+                }
+                else if (pilihList == 2) {
+                    //function in order
+                }
+                else if (pilihList == 3) {
+                    //function post order
+                }
+                else printf("Back.\n"); //balik ke movie theaters
              }
              else if (pilihTheater == 2) {
                 //function insert new movie 
