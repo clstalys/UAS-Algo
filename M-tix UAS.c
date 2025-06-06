@@ -143,8 +143,8 @@ Bioskop* searchBioskop(Bioskop* root, const char* targetName) {
 
     int cmp = strcmp(targetName, root->bioskopName);
     if (cmp == 0) return root;
-    else if (cmp < 0) return searchBioskop(root->prev, targetName); // kiri
-    else return searchBioskop(root->next, targetName); // kanan
+    else if (cmp < 0) return searchBioskop(root->prev, targetName); 
+    else return searchBioskop(root->next, targetName);
 }
 
 void freeTheaterList(struct Bioskop *head);
@@ -237,6 +237,28 @@ void quickSort(struct Film *arr[], int low, int high) {
     }
 }
 
+struct Film* interpolationSearch(struct Film** arr, int n, int key) {
+    int low = 0, high = n - 1;
+
+    while (low <= high && key >= arr[low]->filmID && key <= arr[high]->filmID) {
+        if (low == high) {
+            if (arr[low]->filmID == key)
+                return arr[low];
+            return NULL;
+        }
+
+        int pos = low + (((double)(high - low) / (arr[high]->filmID - arr[low]->filmID)) * (key - arr[low]->filmID));
+
+        if (arr[pos]->filmID == key)
+            return arr[pos];
+        if (arr[pos]->filmID < key)
+            low = pos + 1;
+        else
+            high = pos - 1;
+    }
+
+    return NULL;
+}
 
 int getBioskopCount(Bioskop *head) {
     int count = 0;
@@ -300,29 +322,6 @@ void mergeSortFilm(struct Film **arr, int l, int r) {
         mergeSortFilm(arr, m + 1, r);
         mergeFilm(arr, l, m, r);
     }
-}
-
-struct Film* interpolationSearch(struct Film** arr, int n, int key) {
-    int low = 0, high = n - 1;
-
-    while (low <= high && key >= arr[low]->filmID && key <= arr[high]->filmID) {
-        if (low == high) {
-            if (arr[low]->filmID == key)
-                return arr[low];
-            return NULL;
-        }
-
-        int pos = low + (((double)(high - low) / (arr[high]->filmID - arr[low]->filmID)) * (key - arr[low]->filmID));
-
-        if (arr[pos]->filmID == key)
-            return arr[pos];
-        if (arr[pos]->filmID < key)
-            low = pos + 1;
-        else
-            high = pos - 1;
-    }
-
-    return NULL;
 }
 
 struct Film **filmHeap = NULL;
