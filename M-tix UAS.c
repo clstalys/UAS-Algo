@@ -374,7 +374,6 @@ void deleteTopMovie() {
         printf("Heap is empty.\n");
         return;
     }
-    printf("Deleted top movie: %s (%.1f)\n", filmHeap[0]->filmTitle, filmHeap[0]->rating);
     filmHeap[0] = filmHeap[filmHeapSize - 1];
     filmHeapSize--;
     heapifyDown(0);
@@ -388,7 +387,39 @@ void printFilmHeap() {
     for (int i = 0; i < filmHeapSize; i++) {
         printf("[%d] %s - Rating: %.1f\n", i + 1, filmHeap[i]->filmTitle, filmHeap[i]->rating);
     }
+}void printFilmHeapSorted() {
+    if (filmHeapSize == 0) {
+        printf("No films in heap.\n");
+        return;
+    }
+
+    int backupSize = filmHeapSize;
+    struct Film **backup = malloc(sizeof(struct Film*) * backupSize);
+    for (int i = 0; i < backupSize; i++) {
+        backup[i] = filmHeap[i];
+    }
+
+    printf("\nTop Movie List (MAX Heap):\n");
+    while (filmHeapSize > 0) {
+    struct Film *f = filmHeap[0];
+    if (f != NULL && strlen(f->filmTitle) > 0) {
+        printf("Title    : %s\n", f->filmTitle);
+        printf("Genre    : %s\n", f->genre);
+        printf("Year     : %d\n", f->tahun);
+        printf("Rating   : %.1f\n", f->rating);
+        printf("Age Limit: %s\n", f->batasUmur);
+        printf("Duration : %d minutes\n\n", f->durasi);
+    }
+    deleteTopMovie();
 }
+
+    filmHeapSize = 0;
+    for (int i = 0; i < backupSize; i++) {
+        insertFilmToHeap(backup[i]);
+    }
+    free(backup);
+}
+
 
 
 void freeFilmList(struct Film *head);
