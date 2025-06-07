@@ -147,6 +147,23 @@ Bioskop* searchBioskop(Bioskop* root, const char* targetName) {
     else return searchBioskop(root->next, targetName);
 }
 
+int getBioskopCount(Bioskop *head) {
+    int count = 0;
+    while (head != NULL) {
+        count++;
+        head = head->next;
+    }
+    return count;
+}
+
+void bioskopToArray(Bioskop *head, Bioskop **arr) {
+    int i = 0;
+    while (head != NULL) {
+        arr[i++] = head;
+        head = head->next;
+    }
+}
+
 void freeTheaterList(struct Bioskop *head);
 
 // function untuk main menu; main menu 3: Film yang sedang tayang & File Processing listFilm.txt
@@ -190,7 +207,7 @@ struct Film *loadFilm()
     return head;
 }
 
-//searching film by ID using interpolation
+//searching film by ID using binary search
 int getFilmCount(struct Film* head) {
     int count = 0;
     while (head) {
@@ -237,44 +254,20 @@ void quickSort(struct Film *arr[], int low, int high) {
     }
 }
 
-struct Film* interpolationSearch(struct Film** arr, int n, int key) {
+struct Film* binarySearchFilm(struct Film** arr, int n, int key) {
     int low = 0, high = n - 1;
 
-    while (low <= high && key >= arr[low]->filmID && key <= arr[high]->filmID) {
-        if (low == high) {
-            if (arr[low]->filmID == key)
-                return arr[low];
-            return NULL;
-        }
+    while (low <= high) {
+        int mid = (low + high) / 2;
 
-        int pos = low + (((double)(high - low) / (arr[high]->filmID - arr[low]->filmID)) * (key - arr[low]->filmID));
-
-        if (arr[pos]->filmID == key)
-            return arr[pos];
-        if (arr[pos]->filmID < key)
-            low = pos + 1;
+        if (arr[mid]->filmID == key)
+            return arr[mid];
+        else if (arr[mid]->filmID < key)
+            low = mid + 1;
         else
-            high = pos - 1;
+            high = mid - 1;
     }
-
     return NULL;
-}
-
-int getBioskopCount(Bioskop *head) {
-    int count = 0;
-    while (head != NULL) {
-        count++;
-        head = head->next;
-    }
-    return count;
-}
-
-void bioskopToArray(Bioskop *head, Bioskop **arr) {
-    int i = 0;
-    while (head != NULL) {
-        arr[i++] = head;
-        head = head->next;
-    }
 }
 
 // insertion sort untuk sort Descending
@@ -800,6 +793,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 printf("2. In-Order\n");
                 printf("3. Post-Order\n");
                 printf("4. Back\n");
+                printf("5. Enter your choice: \n");
                 scanf("%d", &pilihList);
 
                 if (pilihList == 1) {
@@ -861,8 +855,9 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
              printf("\nMovies!\n");
              printf("1. Top Movie Rating\n"); 
              printf("2. Sort (Ascending)\n"); 
-             printf("3. Search Movie by ID using Interpolation\n"); 
+             printf("3. Search Movie by ID using Binary Search\n"); 
              printf("4. Back\n");
+             printf("5. Enter your choice: \n");
              scanf("%d", &pilihMovie);
 
             if (pilihMovie == 1) {
@@ -880,6 +875,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 printf("2. Insert New Movie\n");
                 printf("3. Delete Top Movie Data\n");
                 printf("4. Back\n");
+                printf("5. Enter your choice: \n");
                 scanf("%d", &pilihList2);
 
                 if (pilihList2 == 1) {  
@@ -935,7 +931,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 printf("Enter the film ID to search: ");
                 scanf("%d", &idTarget);
 
-                struct Film* result = interpolationSearch(filmArray, filmCount, idTarget);
+                struct Film* result = binarySearchFilm(filmArray, filmCount, idTarget);
                 if (result) {
                     printf("Found!\n");
                     printf("Film: %s (%d)\nGenre: %s\nRating: %.1f\n", 
