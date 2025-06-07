@@ -117,10 +117,10 @@ Bioskop *loadTheaters()
         int id;
         sscanf(line, "%d#%49[^#]#%49[^#]#%99[^#]#%19[^\n]", &id,
                                                         newNode->bioskopName, 
-                                                         newNode->bioskopMall,
-                                                         newNode->bioskopAddress, 
-                                                         newNode->numberPhone);
-        newNode->bioskopID = idCounter++; 
+                                                        newNode->bioskopMall,
+                                                        newNode->bioskopAddress, 
+                                                        newNode->numberPhone);
+        newNode->bioskopID = id;
         
         newNode->next = NULL;
 
@@ -824,9 +824,12 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
 
                     printf("\nSorted Theater List (Descending by ID):\n");
                     for (int i = 0; i < count; i++) {
-                        printf("%d. %s - %s - %s - %s\n", i + 1,
-                            arr[i]->bioskopName, arr[i]->bioskopMall,
-                            arr[i]->bioskopAddress, arr[i]->numberPhone);
+                        printf("ID: %d\nNama: %s\nMall: %s\nAlamat: %s\nTelp: %s\n\n",
+                            arr[i]->bioskopID,
+                            arr[i]->bioskopName,
+                            arr[i]->bioskopMall,
+                            arr[i]->bioskopAddress,
+                            arr[i]->numberPhone);
                     }
                 }
             }
@@ -838,8 +841,8 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 Bioskop* found = searchBioskop(bioskopList, namaBioskop);
                 if (found) {
                     printf("Found!\n");
-                    printf("Name: %s\nAddress: %s\nMall: %s\nPhone: %s\n", 
-                        found->bioskopName, found->bioskopAddress, 
+                    printf("ID: %d\nName: %s\nAddress: %s\nMall: %s\nPhone: %s\n", 
+                        found->bioskopID, found->bioskopName, found->bioskopAddress, 
                         found->bioskopMall, found->numberPhone);
                 } else {
                     printf("Not found.\n");
