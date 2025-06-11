@@ -138,7 +138,6 @@ Bioskop *loadTheaters()
     return head;
 }
 
-
 void saveBioskopBSTToFile(FILE *fp, Bioskop *root) {
     if (root == NULL) return;
 
@@ -307,6 +306,12 @@ void bioskopToArray(Bioskop *head, Bioskop **arr)
 }
 
 void freeTheaterList(struct Bioskop *head);
+void freeBioskopBST(Bioskop *root) {
+    if (root == NULL) return;
+    freeBioskopBST(root->left);
+    freeBioskopBST(root->right);
+    free(root);
+}
 
 // function untuk main menu; main menu 3: Film yang sedang tayang & File Processing listFilm.txt
 struct Film *buatNode(int filmID, char *filmTitle, char *genre, int tahun, float rating, char *batasUmur, int durasi);
@@ -1135,6 +1140,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 printf("Back.\n");
             }
             freeTheaterList(bioskopList);
+            freeBioskopBST(rootBST);
             break;
         }
         case 3:
