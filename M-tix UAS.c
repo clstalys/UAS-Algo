@@ -873,9 +873,9 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
         {
             Bioskop *bioskopList = loadTheaters();
             printf("\nMovie Theaters!\n");
-            printf("1. Movie List\n");               // BST, farel
-            printf("2. Insert New Movie Theater\n"); // BST, farel
-            printf("3. Delete Movie Theater\n");     // BST, simul hapus leaf node, node dgn 1 child dan 2 child, farel (simul di laporan)
+            printf("1. Movie List\n");               
+            printf("2. Insert New Movie Theater\n"); 
+            printf("3. Delete Movie Theater\n");     
             printf("4. Sort (Descending)\n");
             printf("5. Search Movie Theater by Name\n");
             printf("6. Back\n");
@@ -1305,4 +1305,3 @@ void fiturBSTBioskop()
         }
     } while (pilih != 5);
 }
-// === Akhir Fitur BST ===
