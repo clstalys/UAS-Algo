@@ -38,6 +38,12 @@ struct Film
     struct Film *next, *prev;
 };
 
+typedef struct {
+    struct Film **heap;
+    int size;
+    int capacity;
+} FilmHeap;
+
 typedef struct
 {
     int balance;
@@ -501,90 +507,93 @@ void mergeSortFilm(struct Film **arr, int l, int r)
     }
 }
 
-#define MAX_HEAP_SIZE 100
-struct Film *filmHeap[MAX_HEAP_SIZE];
-int filmHeapSize = 0;
-
-void initFilmHeap(int size) {
-    filmHeapSize = 0;
-    for (int i = 0; i < size; i++) {
-        filmHeap[i] = NULL;
-    }
+void initFilmHeap(FilmHeap *fh, int capacity) {
+    fh->heap = malloc(sizeof(struct Film*) * capacity);
+    fh->size = 0;
+    fh->capacity = capacity;
 }
 
-void swapFilmHeap(int i, int j)
-{
-    struct Film *temp = filmHeap[i];
-    filmHeap[i] = filmHeap[j];
-    filmHeap[j] = temp;
+void swapFilm(struct Film **a, struct Film **b) {
+    struct Film *temp = *a;
+    *a = *b;
+    *b = temp;
 }
 
-void insertFilmToHeap(struct Film *newFilm) {
-    if (filmHeapSize >= MAX_HEAP_SIZE) return;
-
-    int i = filmHeapSize++;
-    filmHeap[i] = newFilm;
-
-    while (i > 0) {
-        int parent = (i - 1) / 2;
-        if (filmHeap[i]->rating > filmHeap[parent]->rating) {
-            swapFilmHeap(i, parent);
-            i = parent;
+void heapifyUp(FilmHeap *fh, int index) {
+    while (index > 0) {
+        int parent = (index - 1) / 2;
+        if (fh->heap[index]->rating > fh->heap[parent]->rating) {
+            swapFilm(&fh->heap[index], &fh->heap[parent]);
+            index = parent;
         } else break;
     }
 }
 
-void heapifyDown(int index)
-{
+void insertFilmToHeap(FilmHeap *fh, struct Film *film) {
+    if (fh->size == fh->capacity) {
+        fh->capacity *= 2;
+        fh->heap = realloc(fh->heap, sizeof(struct Film*) * fh->capacity);
+    }
+
+    struct Film *copy = (struct Film *)malloc(sizeof(struct Film));
+    if (!copy) {
+        printf("Memory allocation failed.\n");
+        return;
+    }
+    memcpy(copy, film, sizeof(struct Film));
+    copy->next = NULL;
+    copy->prev = NULL;
+
+    fh->heap[fh->size] = copy;
+    heapifyUp(fh, fh->size);
+    fh->size++;
+}
+
+void heapifyDown(FilmHeap *fh, int index) {
     int largest = index;
     int left = 2 * index + 1;
     int right = 2 * index + 2;
 
-    if (left < filmHeapSize && filmHeap[left]->rating > filmHeap[largest]->rating)
+    if (left < fh->size && fh->heap[left]->rating > fh->heap[largest]->rating)
         largest = left;
-    if (right < filmHeapSize && filmHeap[right]->rating > filmHeap[largest]->rating)
+    if (right < fh->size && fh->heap[right]->rating > fh->heap[largest]->rating)
         largest = right;
 
-    if (largest != index)
-    {
-        swapFilmHeap(index, largest);
-        heapifyDown(largest);
+    if (largest != index) {
+        swapFilm(&fh->heap[index], &fh->heap[largest]);
+        heapifyDown(fh, largest);
     }
 }
 
-void deleteTopMovie()
-{
-    if (filmHeapSize == 0)
-    {
+void deleteTopMovie(FilmHeap *fh) {
+    if (fh->size == 0) {
         printf("Heap is empty.\n");
         return;
     }
-    filmHeap[0] = filmHeap[filmHeapSize - 1];
-    filmHeapSize--;
-    heapifyDown(0);
+    free(fh->heap[0]); 
+    fh->heap[0] = fh->heap[fh->size - 1];
+    fh->size--;
+    if (fh->size > 0) {
+        heapifyDown(fh, 0);
+    }
 }
 
-void printFilmHeapSorted()
-{
-    if (filmHeapSize == 0)
-    {
+void printFilmHeapSorted(FilmHeap *fh) {
+    if (fh->size == 0) {
         printf("No films in heap.\n");
         return;
     }
 
-    int backupSize = filmHeapSize;
-    struct Film **backup = malloc(sizeof(struct Film *) * backupSize);
-    for (int i = 0; i < backupSize; i++)
-    {
-        backup[i] = filmHeap[i];
+    int backupSize = fh->size;
+    struct Film *backup = malloc(sizeof(struct Film) * backupSize);
+    for (int i = 0; i < backupSize; i++) {
+        backup[i] = fh->heap[i];
     }
 
     printf("\nTop Movie List (MAX Heap):\n");
-    while (filmHeapSize > 0)
-    {
-        struct Film *f = filmHeap[0];
-        if (f != NULL && strlen(f->filmTitle) > 0)
-        {
+    while (fh->size > 0) {
+        struct Film *f = fh->heap[0];
+        if (f != NULL && strlen(f->filmTitle) > 0) {
             printf("Title    : %s\n", f->filmTitle);
             printf("Genre    : %s\n", f->genre);
             printf("Year     : %d\n", f->tahun);
@@ -592,15 +601,33 @@ void printFilmHeapSorted()
             printf("Age Limit: %s\n", f->batasUmur);
             printf("Duration : %d minutes\n\n", f->durasi);
         }
-        deleteTopMovie();
+
+        fh->heap[0] = fh->heap[fh->size - 1];
+        fh->size--;
+        if (fh->size > 0) {
+            heapifyDown(fh, 0);
+        }
     }
 
-    filmHeapSize = 0;
-    for (int i = 0; i < backupSize; i++)
-    {
-        insertFilmToHeap(backup[i]);
+    for (int i = 0; i < backupSize; i++) {
+        fh->heap[i] = backup[i];
     }
+    fh->size = backupSize;
     free(backup);
+}
+
+void freeFilmHeap(FilmHeap *fh) {
+    for (int i = 0; i < fh->size; i++) {
+        if (fh->heap[i] != NULL) {
+            free(fh->heap[i]);
+        }
+    }
+    if (fh->heap != NULL) {
+        free(fh->heap);
+    }
+    fh->heap = NULL;
+    fh->size = 0;
+    fh->capacity = 0;
 }
 
 void freeFilmList(struct Film *head);
@@ -1143,49 +1170,43 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
             freeBioskopBST(rootBST);
             break;
         }
-        case 3:
-        {
+        case 3:{
             struct Film *filmList = loadFilm();
             printf("\nMovies!\n");
             printf("1. Top Movie Rating\n");
-            printf("2. Merge Sort by Title (Ascending)\n");
+            printf("2. Sort (Ascending)\n");
             printf("3. Search Movie by ID using Binary Search\n");
             printf("4. Back\n");
-            printf("Enter your choice: ");
+            printf("5. Enter your choice: \n");
             scanf("%d", &pilihMovie);
 
-            if (pilihMovie == 1)
-            {
-                if (filmHeap == NULL || filmHeapSize == 0)
-                {
-                    initFilmHeap(10);
-                    struct Film *temp = filmList;
-                    while (temp)
-                    {
-                        insertFilmToHeap(temp);
-                        temp = temp->next;
-                    }
+            if (pilihMovie == 1) {
+                FilmHeap filmHeap = {NULL, 0, 0};
+                initFilmHeap(&filmHeap, 10);
+
+                struct Film *temp = filmList;
+                while (temp) {
+                    insertFilmToHeap(&filmHeap, temp);
+                    temp = temp->next;
                 }
 
-                do
-                {
+                do {
                     printf("\nTop Movie Rating!\n");
-                    printf("1. Top Movie List by Rating(Max Heap)\n");
+                    printf("1. Top Movie List (Max Heap)\n");
                     printf("2. Insert New Movie\n");
                     printf("3. Delete Top Movie Data\n");
                     printf("4. Back\n");
                     printf("Enter your choice: ");
                     scanf("%d", &pilihList2);
 
-                    if (pilihList2 == 1)
-                    {
-                        printFilmHeapSorted();
+                    if (pilihList2 == 1) {
+                        printFilmHeapSorted(&filmHeap);
                     } else if (pilihList2 == 2) {
                         char title[100], genre[100], ageLimit[10];
                         int year, durasi, filmID;
                         float rating;
-                        getchar();  
-                        printf("Enter film ID           : "); scanf("%d", &filmID); getchar();
+                        getchar();
+                        printf("Enter film ID           : "); scanf("%d", &filmID);
                         printf("Enter film title        : "); fgets(title, 100, stdin); title[strcspn(title, "\n")] = 0;
                         printf("Enter genre             : "); fgets(genre, 100, stdin); genre[strcspn(genre, "\n")] = 0;
                         printf("Enter year              : "); scanf("%d", &year);
@@ -1193,79 +1214,78 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                         printf("Enter age limit         : "); scanf("%s", ageLimit);
                         printf("Enter duration (minutes): "); scanf("%d", &durasi);
 
-                        struct Film *newFilm = buatNode(filmID, title, genre, year, rating, ageLimit, durasi);
+                        struct Film *newFilm = buatNode(999, title, genre, year, rating, ageLimit, durasi);
+                        insertFilmToHeap(&filmHeap, newFilm);
 
-                        insertFilmToHeap(newFilm);
-                        appendFilmToFile(newFilm);
+                        FILE *file = fopen("ListFilm.txt", "a");
+                        if (file) {
+                            fprintf(file, "%s#%s#%d#%.1f#%s#%d\n",
+                                newFilm->filmTitle, newFilm->genre, newFilm->tahun,
+                                newFilm->rating, newFilm->batasUmur, newFilm->durasi);
+                            fclose(file);
+                            printf("Film inserted to heap and saved to file successfully.\n");
+                        } else {
+                            printf("Film inserted to heap but failed to save to file.\n");
+                        }
 
-                        printf("Film inserted to heap and saved to file successfully.\n");
-                    }
-                    else if (pilihList2 == 3)
-                    {
-                        deleteTopMovie();
+                        free(newFilm);
+                    } else if (pilihList2 == 3) {
+                        deleteTopMovie(&filmHeap);
                         printf("Top movie deleted from heap.\n");
-                    }
-                    else if (pilihList2 != 4)
-                    {
+                    } else if (pilihList2 != 4) {
                         printf("Invalid choice. Please try again.\n");
                     }
 
                 } while (pilihList2 != 4);
+                freeFilmHeap(&filmHeap);
             }
-            else if (pilihMovie == 2)
-            {
+            else if (pilihMovie == 2) {
                 int filmCount = getFilmCount(filmList);
-                if (filmCount == 0)
-                {
+                if (filmCount == 0) {
                     printf("No films available.\n");
-                }
-                else
-                {
-                    struct Film *filmArray[filmCount];
+                } else {
+                    struct Film* filmArray[filmCount];
                     linkedListToArray(filmList, filmArray);
 
                     mergeSortFilm(filmArray, 0, filmCount - 1);
 
                     printf("\nSorted Movie List (Ascending by Title):\n");
-                    for (int i = 0; i < filmCount; i++)
-                    {
+                    for (int i = 0; i < filmCount; i++) {
                         printf("ID: %d\nTitle: %s\nGenre: %s\nYear: %d\nRating: %.1f\nAge: %s\nDuration: %d minutes\n\n",
-                               filmArray[i]->filmID, filmArray[i]->filmTitle, filmArray[i]->genre,
-                               filmArray[i]->tahun, filmArray[i]->rating,
-                               filmArray[i]->batasUmur, filmArray[i]->durasi);
+                            filmArray[i]->filmID, filmArray[i]->filmTitle, filmArray[i]->genre,
+                            filmArray[i]->tahun, filmArray[i]->rating,
+                            filmArray[i]->batasUmur, filmArray[i]->durasi);
                     }
                 }
             }
-            else if (pilihMovie == 3)
-            {
+            else if (pilihMovie == 3) {
                 int filmCount = getFilmCount(filmList);
-                struct Film *filmArray[filmCount];
-                linkedListToArray(filmList, filmArray);
+                if (filmCount == 0) {
+                    printf("No films available.\n");
+                } else {
+                    struct Film* filmArray[filmCount];
+                    linkedListToArray(filmList, filmArray);
 
-                quickSort(filmArray, 0, filmCount - 1); // untuk searching, BUKAN NOMOR 3
+                    quickSort(filmArray, 0, filmCount - 1); //untuk searching, BUKAN NOMOR 3
 
-                int idTarget;
-                printf("Enter the film ID to search: ");
-                scanf("%d", &idTarget);
+                    int idTarget;
+                    printf("Enter the film ID to search: ");
+                    scanf("%d", &idTarget);
 
-                struct Film *result = binarySearchFilm(filmArray, filmCount, idTarget);
-                if (result)
-                {
-                    printf("Found!\n");
-                    printf("Film: %s (%d)\nGenre: %s\nRating: %.1f\n",
-                           result->filmTitle, result->tahun, result->genre, result->rating);
-                    strcpy(selectedFilm, result->filmTitle);
-                    printf("Film '%s' selected for ticket purchase.\n", selectedFilm);
-                }
-                else
-                {
-                    printf("Film not found.\n");
+                    struct Film* result = binarySearchFilm(filmArray, filmCount, idTarget);
+                    if (result) {
+                        printf("Found!\n");
+                        printf("Film: %s (%d)\nGenre: %s\nRating: %.1f\n",
+                            result->filmTitle, result->tahun, result->genre, result->rating);
+                    } else {
+                        printf("Film not found.\n");
+                    }
                 }
             }
-            else
-            {
-                printf("Back.\n");
+            else {
+                printf("Back to main menu.\n");
             }
+
             freeFilmList(filmList);
             break;
         }
