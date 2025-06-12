@@ -23,8 +23,8 @@ typedef struct Bioskop
     char bioskopAddress[100];
     char bioskopMall[50];
     char numberPhone[20];
-    struct Bioskop *next, *prev;  // for doubly linked list
-    struct Bioskop *left, *right; // for BST
+    struct Bioskop *next, *prev;  
+    struct Bioskop *left, *right;
 } Bioskop;
 
 struct Film
@@ -94,7 +94,6 @@ void seeAccount(struct UserNode *currentUser);
 
 // Bioskop (Theater) functions
 
-// Load theaters as doubly linked list from file bioskop.txt
 Bioskop *loadTheaters()
 {
     FILE *fp = fopen("bioskop.txt", "r");
@@ -142,7 +141,6 @@ Bioskop *loadTheaters()
     return head;
 }
 
-// Save BST theater structure to file inorder
 void saveBioskopBSTToFile(FILE *fp, Bioskop *root) {
     if (root == NULL) return;
 
@@ -162,7 +160,6 @@ void saveBioskopBST(Bioskop *root) {
     fclose(fp);
 }
 
-// Create a new Bioskop node fully initialized
 Bioskop *createBioskop(int bioskopID, const char *bioskopName, const char *bioskopMall,
                        const char *bioskopAddress, const char *numberPhone)
 {
@@ -182,7 +179,6 @@ Bioskop *createBioskop(int bioskopID, const char *bioskopName, const char *biosk
     return newNode;
 }
 
-// Insert a Bioskop node into BST based on bioskopName (lex order)
 Bioskop *insertBioskopBST(Bioskop *root, Bioskop *newNode)
 {
     if (root == NULL)
@@ -196,7 +192,6 @@ Bioskop *insertBioskopBST(Bioskop *root, Bioskop *newNode)
     return root;
 }
 
-// Build BST from linked list of theaters
 Bioskop *buildBSTFromList(Bioskop *list) {
     Bioskop *root = NULL;
     while (list != NULL) {
@@ -213,7 +208,6 @@ Bioskop *buildBSTFromList(Bioskop *list) {
     return root;
 }
 
-// Traversal functions
 void inOrderTraversal(Bioskop *root)
 {
     if (root)
@@ -250,7 +244,6 @@ void postOrderTraversal(Bioskop *root)
     }
 }
 
-// Find minimum node in BST (leftmost)
 Bioskop *findMin(Bioskop *node)
 {
     while (node->left)
@@ -258,7 +251,6 @@ Bioskop *findMin(Bioskop *node)
     return node;
 }
 
-// Delete a Bioskop node in BST by bioskopName
 Bioskop *deleteBioskopBST(Bioskop *root, const char *bioskopName)
 {
     if (root == NULL)
@@ -295,7 +287,6 @@ Bioskop *deleteBioskopBST(Bioskop *root, const char *bioskopName)
     return root;
 }
 
-// Search BST by bioskopName
 Bioskop *searchBioskopBST(Bioskop *root, const char *bioskopName)
 {
     if (root == NULL || strcmp(root->bioskopName, bioskopName) == 0)
@@ -306,7 +297,6 @@ Bioskop *searchBioskopBST(Bioskop *root, const char *bioskopName)
         return searchBioskopBST(root->right, bioskopName);
 }
 
-// Double-linked list helpers for bioskop
 int getBioskopCount(Bioskop *head) {
     int count = 0;
     while (head != NULL) {
@@ -366,7 +356,7 @@ struct Film *buatNode(int filmID, char *filmTitle, char *genre, int tahun, float
 
 struct Film *loadFilm()
 {
-    FILE *file = fopen("listFilm.txt", "r"); // lowercase 'listFilm.txt' from UAS version for consistency
+    FILE *file = fopen("listFilm.txt", "r"); 
     if (file == NULL)
     {
         printf("Error: Could not open listFilm.txt\n");
@@ -403,7 +393,7 @@ struct Film *loadFilm()
 }
 
 void appendFilmToFile(struct Film *film) {
-    FILE *file = fopen("listFilm.txt", "a"); // lowercase file to match loadFilm
+    FILE *file = fopen("listFilm.txt", "a");
     if (!file) {
         printf("Failed to open listFilm.txt for appending.\n");
         return;
@@ -598,11 +588,9 @@ void deleteTopMovie(FilmHeap *fh) {
         return;
     }
 
-    // Simpan data film paling atas (rating tertinggi)
     struct Film *top = fh->heap[0];
     int delID = top->filmID;
 
-    // Hapus dari heap
     free(fh->heap[0]);
     fh->heap[0] = fh->heap[fh->size - 1];
     fh->size--;
@@ -610,7 +598,6 @@ void deleteTopMovie(FilmHeap *fh) {
         heapifyDown(fh, 0);
     }
 
-    // Hapus dari file listFilm.txt
     FILE *file = fopen("listFilm.txt", "r");
     FILE *temp = fopen("listFilmtemp.txt", "w");
 
@@ -634,7 +621,6 @@ void deleteTopMovie(FilmHeap *fh) {
     fclose(file);
     fclose(temp);
 
-    // Overwrite listFilm.txt
     remove("listFilm.txt");
     rename("listFilmtemp.txt", "listFilm.txt");
 
@@ -648,17 +634,13 @@ void printFilmHeapSorted(FilmHeap *fh) {
         return;
     }
 
-    // Backup pointer to heap elements
     struct Film **backupHeap = malloc(sizeof(struct Film*) * fh->size);
     int backupSize = fh->size;
     for (int i = 0; i < backupSize; i++) {
         backupHeap[i] = fh->heap[i];
     }
 
-    // Cetak semua elemen dari Max Heap tanpa merusak aslinya
     printf("\nTop Movie List (MAX Heap):\n");
-
-    // Sort temporary copy of heap by rating descending
     for (int i = 0; i < backupSize - 1; i++) {
         for (int j = i + 1; j < backupSize; j++) {
             if (backupHeap[i]->rating < backupHeap[j]->rating) {
@@ -679,7 +661,7 @@ void printFilmHeapSorted(FilmHeap *fh) {
         printf("Duration : %d minutes\n\n", f->durasi);
     }
 
-    free(backupHeap);  // bebaskan setelah selesai
+    free(backupHeap);  
 }
 
 
@@ -708,7 +690,7 @@ void freeFilmList(struct Film *head)
     }
 }
 
-// Seat & Ticket buying helpers
+// Buy Ticket
 void selectShowtime(char *chosenTime)
 {
     int choice;
@@ -778,7 +760,7 @@ void loadFilmToHeap(FilmHeap *fh, const char *filename) {
         if (sscanf(line, "%d#%99[^#]#%99[^#]#%d#%f#%9[^#]#%d",
                    &id, title, genre, &tahun, &rating, batasUmur, &durasi) == 7) {
             struct Film *newFilm = buatNode(id, title, genre, tahun, rating, batasUmur, durasi);
-            insertFilmToHeap(fh, newFilm); // jangan di-free, heap yang pegang
+            insertFilmToHeap(fh, newFilm); 
             count++;
         }
     }
@@ -896,7 +878,7 @@ void prosesPembelianTiket(struct UserNode *currentUser, struct UserNode *head,
     }
 }
 
-// Main user menu
+// Main menu after log-in
 void userMenu(struct UserNode *currentUser, struct UserNode *head)
 {
     int choice, pilihMovie, pilihList, pilihTheater, pilihList2;
@@ -1015,7 +997,6 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 {
                     Bioskop *arr[count];
                     bioskopToArray(bioskopList, arr);
-                    // Sort Descending by ID (insertion sort)
                     for (int i = 1; i < count; i++) {
                         Bioskop *key = arr[i];
                         int j = i - 1;
@@ -1246,7 +1227,6 @@ void freeList(struct UserNode *head)
     }
 }
 
-// Implementations for signup
 void signup(struct UserNode **head)
 {
     struct UserNode *newUserNode = (struct UserNode *)malloc(sizeof(struct UserNode));
