@@ -143,10 +143,10 @@ Bioskop *loadTheaters()
 
 void saveBioskopBSTToFile(FILE *fp, Bioskop *root) {
     if (root == NULL) return;
-
-    saveBioskopBSTToFile(fp, root->left);
+    
     fprintf(fp, "%d#%s#%s#%s#%s\n", root->bioskopID, root->bioskopName,
             root->bioskopMall, root->bioskopAddress, root->numberPhone);
+    saveBioskopBSTToFile(fp, root->left);
     saveBioskopBSTToFile(fp, root->right);
 }
 
