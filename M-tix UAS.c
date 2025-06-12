@@ -570,7 +570,7 @@ void deleteTopMovie(FilmHeap *fh) {
         printf("Heap is empty.\n");
         return;
     }
-    free(fh->heap[0]); 
+    free(fh->heap[0]);
     fh->heap[0] = fh->heap[fh->size - 1];
     fh->size--;
     if (fh->size > 0) {
@@ -587,7 +587,7 @@ void printFilmHeapSorted(FilmHeap *fh) {
     int backupSize = fh->size;
     struct Film *backup = malloc(sizeof(struct Film) * backupSize);
     for (int i = 0; i < backupSize; i++) {
-        backup[i] = fh->heap[i];
+        backup[i] = *(fh->heap[i]);
     }
 
     printf("\nTop Movie List (MAX Heap):\n");
@@ -610,7 +610,7 @@ void printFilmHeapSorted(FilmHeap *fh) {
     }
 
     for (int i = 0; i < backupSize; i++) {
-        fh->heap[i] = backup[i];
+        *(fh->heap[i]) = backup[i];
     }
     fh->size = backupSize;
     free(backup);
@@ -1038,9 +1038,9 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
             rootBST = buildBSTFromList(bioskopList);
 
             printf("\nMovie Theaters!\n");
-            printf("1. Movie List\n");               
-            printf("2. Insert New Movie Theater\n"); 
-            printf("3. Delete Movie Theater\n");     
+            printf("1. Movie Theater List\n");
+            printf("2. Insert New Movie Theater\n");
+            printf("3. Delete Movie Theater\n");
             printf("4. Insertion Sort by ID (Descending)\n");
             printf("5. Search Movie Theater by Name\n");
             printf("6. Back\n");
@@ -1049,7 +1049,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
 
             if (pilihTheater == 1)
             {
-                printf("\nMovie List!\n");
+                printf("\nMovie List by Cinema Name!\n");
                 printf("1. Pre-Order\n");
                 printf("2. In-Order\n");
                 printf("3. Post-Order\n");
@@ -1099,10 +1099,10 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 printf("Enter phone number   : ");
                 fgets(telp, sizeof(telp), stdin);
                 telp[strcspn(telp, "\n")] = 0;
-                
+
                 Bioskop *newNode = createBioskop(id, nama, mall, alamat, telp);
                 rootBST = insertBioskopBST(rootBST, newNode);
-                saveBioskopBST(rootBST); 
+                saveBioskopBST(rootBST);
                 printf("Theater inserted and saved.\n");
             }
             else if (pilihTheater == 3)
@@ -1113,7 +1113,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                 fgets(nama, sizeof(nama), stdin);
                 nama[strcspn(nama, "\n")] = 0;
                 rootBST = deleteBioskopBST(rootBST, nama);
-                saveBioskopBST(rootBST); 
+                saveBioskopBST(rootBST);
                 printf("If existed, theater deleted from BST.\n");
             }
             else if (pilihTheater == 4)
@@ -1154,7 +1154,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                     printf("ID: %d\nName: %s\nAddress: %s\nMall: %s\nPhone: %s\n",
                            found->bioskopID, found->bioskopName, found->bioskopAddress,
                            found->bioskopMall, found->numberPhone);
-                    strcpy(selectedBioskop, found->bioskopName); 
+                    strcpy(selectedBioskop, found->bioskopName);
                     printf("Bioskop '%s' selected for ticket purchase.\n", selectedBioskop);
                 }
                 else
@@ -1177,7 +1177,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
             printf("2. Sort (Ascending)\n");
             printf("3. Search Movie by ID using Binary Search\n");
             printf("4. Back\n");
-            printf("5. Enter your choice: \n");
+            printf("Enter your choice: ");
             scanf("%d", &pilihMovie);
 
             if (pilihMovie == 1) {
@@ -1206,7 +1206,7 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                         int year, durasi, filmID;
                         float rating;
                         getchar();
-                        printf("Enter film ID           : "); scanf("%d", &filmID);
+                        printf("Enter film ID           : "); scanf("%d", &filmID); getchar();
                         printf("Enter film title        : "); fgets(title, 100, stdin); title[strcspn(title, "\n")] = 0;
                         printf("Enter genre             : "); fgets(genre, 100, stdin); genre[strcspn(genre, "\n")] = 0;
                         printf("Enter year              : "); scanf("%d", &year);
@@ -1214,10 +1214,10 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                         printf("Enter age limit         : "); scanf("%s", ageLimit);
                         printf("Enter duration (minutes): "); scanf("%d", &durasi);
 
-                        struct Film *newFilm = buatNode(999, title, genre, year, rating, ageLimit, durasi);
+                        struct Film *newFilm = buatNode(filmID, title, genre, year, rating, ageLimit, durasi);
                         insertFilmToHeap(&filmHeap, newFilm);
 
-                        FILE *file = fopen("ListFilm.txt", "a");
+                        FILE *file = fopen("listFilm.txt", "a");
                         if (file) {
                             fprintf(file, "%s#%s#%d#%.1f#%s#%d\n",
                                 newFilm->filmTitle, newFilm->genre, newFilm->tahun,
@@ -1277,15 +1277,16 @@ void userMenu(struct UserNode *currentUser, struct UserNode *head)
                         printf("Found!\n");
                         printf("Film: %s (%d)\nGenre: %s\nRating: %.1f\n",
                             result->filmTitle, result->tahun, result->genre, result->rating);
+                    strcpy(selectedFilm, result->filmTitle);
+                    printf("Film '%s' selected for ticket purchase.\n", selectedFilm);
                     } else {
                         printf("Film not found.\n");
                     }
                 }
             }
             else {
-                printf("Back to main menu.\n");
+                printf("Back.\n");
             }
-
             freeFilmList(filmList);
             break;
         }
