@@ -11,6 +11,7 @@ struct UserNode
     char email[50];
     char username[20];
     char password[7]; // 6 karakter + '\0'
+    int points;
     int balance;
     struct UserNode *next;
 };
@@ -22,8 +23,8 @@ typedef struct Bioskop
     char bioskopAddress[100];
     char bioskopMall[50];
     char numberPhone[20];
-    struct Bioskop *next, *prev;
-    struct Bioskop *left, *right;
+    struct Bioskop *next, *prev;  // for doubly linked list
+    struct Bioskop *left, *right; // for BST
 } Bioskop;
 
 struct Film
@@ -38,12 +39,6 @@ struct Film
     struct Film *next, *prev;
 };
 
-typedef struct {
-    struct Film **heap;
-    int size;
-    int capacity;
-} FilmHeap;
-
 typedef struct
 {
     int balance;
@@ -56,7 +51,7 @@ void getTodayDate(char *buffer)
     sprintf(buffer, "%02d-%02d-%d", tm.tm_mday, tm.tm_mon + 1, tm.tm_year + 1900);
 }
 
-// function untuk int main; menu 1: SignUp & File Processing akun.txt
+// User account functions
 void signup(struct UserNode **head);
 void saveUsers(struct UserNode *head);
 struct UserNode *loadUser()
@@ -69,9 +64,9 @@ struct UserNode *loadUser()
 
     struct UserNode *head = NULL;
     char email[50], username[20], password[7];
-    int balance;
+    int points, balance;
 
-    while (fscanf(fp, "%49[^#]#%19[^#]#%6[^#]#%d\n", email, username, password, &balance) != EOF)
+    while (fscanf(fp, "%49[^#]#%19[^#]#%6[^#]#%d#%d\n", email, username, password, &points, &balance) != EOF)
     {
         struct UserNode *newUserNode = (struct UserNode *)malloc(sizeof(struct UserNode));
         if (newUserNode == NULL)
@@ -84,6 +79,7 @@ struct UserNode *loadUser()
         strcpy(newUserNode->email, email);
         strcpy(newUserNode->username, username);
         strcpy(newUserNode->password, password);
+        newUserNode->points = points;
         newUserNode->balance = balance;
         newUserNode->next = head;
         head = newUserNode;
@@ -92,12 +88,13 @@ struct UserNode *loadUser()
     return head;
 }
 
-// function untuk main menu; main menu 1: Manajemen Akun (edit, lihat dan hapus akun)
 void deleteAccount(struct UserNode **head, struct UserNode *currentUser);
 void editAccount(struct UserNode *currentUser, struct UserNode *head);
 void seeAccount(struct UserNode *currentUser);
 
-// function untuk main menu; main menu 2: Bioskop & File Processing bioskop.txt
+// Bioskop (Theater) functions
+
+// Load theaters as doubly linked list from file bioskop.txt
 Bioskop *loadTheaters()
 {
     FILE *fp = fopen("bioskop.txt", "r");
@@ -108,7 +105,6 @@ Bioskop *loadTheaters()
     }
     struct Bioskop *head = NULL, *tail = NULL;
     char line[250];
-    int idCounter = 1;
     while (fgets(line, sizeof(line), fp))
     {
         struct Bioskop *newNode = (struct Bioskop *)malloc(sizeof(struct Bioskop));
@@ -127,16 +123,18 @@ Bioskop *loadTheaters()
         newNode->bioskopID = id;
 
         newNode->next = NULL;
+        newNode->prev = NULL;
+        newNode->left = NULL;
+        newNode->right = NULL;
 
         if (head == NULL)
         {
-            newNode->prev = NULL;
             head = tail = newNode;
         }
         else
         {
-            newNode->prev = tail;
             tail->next = newNode;
+            newNode->prev = tail;
             tail = newNode;
         }
     }
@@ -144,6 +142,7 @@ Bioskop *loadTheaters()
     return head;
 }
 
+// Save BST theater structure to file inorder
 void saveBioskopBSTToFile(FILE *fp, Bioskop *root) {
     if (root == NULL) return;
 
@@ -163,6 +162,7 @@ void saveBioskopBST(Bioskop *root) {
     fclose(fp);
 }
 
+// Create a new Bioskop node fully initialized
 Bioskop *createBioskop(int bioskopID, const char *bioskopName, const char *bioskopMall,
                        const char *bioskopAddress, const char *numberPhone)
 {
@@ -173,14 +173,16 @@ Bioskop *createBioskop(int bioskopID, const char *bioskopName, const char *biosk
         return NULL;
     }
     newNode->bioskopID = bioskopID;
-    strcpy(newNode->bioskopName, bioskopName);
-    strcpy(newNode->bioskopMall, bioskopMall);
-    strcpy(newNode->bioskopAddress, bioskopAddress);
-    strcpy(newNode->numberPhone, numberPhone);
+    strncpy(newNode->bioskopName, bioskopName, sizeof(newNode->bioskopName));
+    strncpy(newNode->bioskopMall, bioskopMall, sizeof(newNode->bioskopMall));
+    strncpy(newNode->bioskopAddress, bioskopAddress, sizeof(newNode->bioskopAddress));
+    strncpy(newNode->numberPhone, numberPhone, sizeof(newNode->numberPhone));
+    newNode->next = newNode->prev = NULL;
     newNode->left = newNode->right = NULL;
     return newNode;
 }
 
+// Insert a Bioskop node into BST based on bioskopName (lex order)
 Bioskop *insertBioskopBST(Bioskop *root, Bioskop *newNode)
 {
     if (root == NULL)
@@ -194,6 +196,7 @@ Bioskop *insertBioskopBST(Bioskop *root, Bioskop *newNode)
     return root;
 }
 
+// Build BST from linked list of theaters
 Bioskop *buildBSTFromList(Bioskop *list) {
     Bioskop *root = NULL;
     while (list != NULL) {
@@ -210,12 +213,15 @@ Bioskop *buildBSTFromList(Bioskop *list) {
     return root;
 }
 
+// Traversal functions
 void inOrderTraversal(Bioskop *root)
 {
     if (root)
     {
         inOrderTraversal(root->left);
-        printf("ID: %d\nMovie Theaters: %s\n\n", root->bioskopID, root->bioskopName);
+        printf("ID: %d\nMovie Theaters: %s\nMall: %s\nAddress: %s\nPhone: %s\n\n",
+               root->bioskopID, root->bioskopName, root->bioskopMall,
+               root->bioskopAddress, root->numberPhone);
         inOrderTraversal(root->right);
     }
 }
@@ -224,7 +230,9 @@ void preOrderTraversal(Bioskop *root)
 {
     if (root)
     {
-        printf("ID: %d\nMovie Theater: %s\n\n", root->bioskopID, root->bioskopName);
+        printf("ID: %d\nMovie Theater: %s\nMall: %s\nAddress: %s\nPhone: %s\n\n",
+               root->bioskopID, root->bioskopName, root->bioskopMall,
+               root->bioskopAddress, root->numberPhone);
         preOrderTraversal(root->left);
         preOrderTraversal(root->right);
     }
@@ -236,10 +244,13 @@ void postOrderTraversal(Bioskop *root)
     {
         postOrderTraversal(root->left);
         postOrderTraversal(root->right);
-        printf("ID: %d\nMovie Theater: %s\n\n", root->bioskopID, root->bioskopName);
+        printf("ID: %d\nMovie Theater: %s\nMall: %s\nAddress: %s\nPhone: %s\n\n",
+               root->bioskopID, root->bioskopName, root->bioskopMall,
+               root->bioskopAddress, root->numberPhone);
     }
 }
 
+// Find minimum node in BST (leftmost)
 Bioskop *findMin(Bioskop *node)
 {
     while (node->left)
@@ -247,6 +258,7 @@ Bioskop *findMin(Bioskop *node)
     return node;
 }
 
+// Delete a Bioskop node in BST by bioskopName
 Bioskop *deleteBioskopBST(Bioskop *root, const char *bioskopName)
 {
     if (root == NULL)
@@ -274,12 +286,16 @@ Bioskop *deleteBioskopBST(Bioskop *root, const char *bioskopName)
             Bioskop *temp = findMin(root->right);
             root->bioskopID = temp->bioskopID;
             strcpy(root->bioskopName, temp->bioskopName);
+            strcpy(root->bioskopMall, temp->bioskopMall);
+            strcpy(root->bioskopAddress, temp->bioskopAddress);
+            strcpy(root->numberPhone, temp->numberPhone);
             root->right = deleteBioskopBST(root->right, temp->bioskopName);
         }
     }
     return root;
 }
 
+// Search BST by bioskopName
 Bioskop *searchBioskopBST(Bioskop *root, const char *bioskopName)
 {
     if (root == NULL || strcmp(root->bioskopName, bioskopName) == 0)
@@ -290,40 +306,67 @@ Bioskop *searchBioskopBST(Bioskop *root, const char *bioskopName)
         return searchBioskopBST(root->right, bioskopName);
 }
 
-int getBioskopCount(Bioskop *head)
-{
+// Double-linked list helpers for bioskop
+int getBioskopCount(Bioskop *head) {
     int count = 0;
-    while (head != NULL)
-    {
+    while (head != NULL) {
         count++;
         head = head->next;
     }
     return count;
 }
 
-void bioskopToArray(Bioskop *head, Bioskop **arr)
-{
+void bioskopToArray(Bioskop *head, Bioskop **arr) {
     int i = 0;
-    while (head != NULL)
-    {
+    while (head != NULL) {
         arr[i++] = head;
         head = head->next;
     }
 }
 
-void freeTheaterList(struct Bioskop *head);
-void freeBioskopBST(Bioskop *root) {
+void freeTheaterList(struct Bioskop *head)
+{
+    struct Bioskop *current = head;
+    while (current != NULL)
+    {
+        struct Bioskop *temp = current;
+        current = current->next;
+        free(temp);
+    }
+}
+
+void freeBioskopBST(Bioskop *root)
+{
     if (root == NULL) return;
     freeBioskopBST(root->left);
     freeBioskopBST(root->right);
     free(root);
 }
 
-// function untuk main menu; main menu 3: Film yang sedang tayang & File Processing listFilm.txt
-struct Film *buatNode(int filmID, char *filmTitle, char *genre, int tahun, float rating, char *batasUmur, int durasi);
+// Film functions
+
+struct Film *buatNode(int filmID, char *filmTitle, char *genre, int tahun, float rating, char *batasUmur, int durasi)
+{
+    struct Film *baru = (struct Film *)malloc(sizeof(struct Film));
+    if (!baru) {
+        printf("Memory allocation failed.\n");
+        return NULL;
+    }
+    baru->filmID = filmID;
+    strcpy(baru->filmTitle, filmTitle);
+    strcpy(baru->genre, genre);
+    baru->tahun = tahun;
+    baru->rating = rating;
+    strcpy(baru->batasUmur, batasUmur);
+    baru->durasi = durasi;
+    baru->next = NULL;
+    baru->prev = NULL;
+    return baru;
+}
+
 struct Film *loadFilm()
 {
-    FILE *file = fopen("listFilm.txt", "r");
+    FILE *file = fopen("listFilm.txt", "r"); // lowercase 'listFilm.txt' from UAS version for consistency
     if (file == NULL)
     {
         printf("Error: Could not open listFilm.txt\n");
@@ -332,7 +375,6 @@ struct Film *loadFilm()
 
     char line[250];
     struct Film *head = NULL, *tail = NULL;
-    int filmID_counter = 1;
 
     while (fgets(line, sizeof(line), file))
     {
@@ -361,20 +403,19 @@ struct Film *loadFilm()
 }
 
 void appendFilmToFile(struct Film *film) {
-    FILE *file = fopen("ListFilm.txt", "a");
+    FILE *file = fopen("listFilm.txt", "a"); // lowercase file to match loadFilm
     if (!file) {
-        printf("Failed to open ListFilm.txt for appending.\n");
+        printf("Failed to open listFilm.txt for appending.\n");
         return;
     }
 
-    fprintf(file, "%s#%s#%d#%.1f#%s#%d\n",
-        film->filmTitle, film->genre, film->tahun,
+    fprintf(file, "%d#%s#%s#%d#%.1f#%s#%d\n",
+        film->filmID, film->filmTitle, film->genre, film->tahun,
         film->rating, film->batasUmur, film->durasi);
 
     fclose(file);
 }
 
-// searching film by ID using binary search
 int getFilmCount(struct Film *head)
 {
     int count = 0;
@@ -396,7 +437,6 @@ void linkedListToArray(struct Film *head, struct Film **array)
     }
 }
 
-// quicksort untuk sorting dalam NOMOR 4, SEARCHING
 void swap(struct Film **a, struct Film **b)
 {
     struct Film *temp = *a;
@@ -449,25 +489,6 @@ struct Film *binarySearchFilm(struct Film **arr, int n, int key)
     return NULL;
 }
 
-// insertion sort untuk sort Descending
-void insertionSortBioskopByIDDesc(Bioskop **arr, int n)
-{
-    for (int i = 1; i < n; i++)
-    {
-        Bioskop *key = arr[i];
-        int j = i - 1;
-
-        while (j >= 0 && arr[j]->bioskopID < key->bioskopID)
-        {
-            arr[j + 1] = arr[j];
-            j--;
-        }
-
-        arr[j + 1] = key;
-    }
-}
-
-// mergesort untuk sort Ascending
 void mergeFilm(struct Film **arr, int l, int m, int r)
 {
     int n1 = m - l + 1;
@@ -506,6 +527,12 @@ void mergeSortFilm(struct Film **arr, int l, int r)
         mergeFilm(arr, l, m, r);
     }
 }
+
+typedef struct {
+    struct Film **heap;
+    int size;
+    int capacity;
+} FilmHeap;
 
 void initFilmHeap(FilmHeap *fh, int capacity) {
     fh->heap = malloc(sizeof(struct Film*) * capacity);
@@ -570,13 +597,50 @@ void deleteTopMovie(FilmHeap *fh) {
         printf("Heap is empty.\n");
         return;
     }
+
+    // Simpan data film paling atas (rating tertinggi)
+    struct Film *top = fh->heap[0];
+    int delID = top->filmID;
+
+    // Hapus dari heap
     free(fh->heap[0]);
     fh->heap[0] = fh->heap[fh->size - 1];
     fh->size--;
     if (fh->size > 0) {
         heapifyDown(fh, 0);
     }
+
+    // Hapus dari file listFilm.txt
+    FILE *file = fopen("listFilm.txt", "r");
+    FILE *temp = fopen("listFilmtemp.txt", "w");
+
+    if (!file || !temp) {
+        printf("Failed to open files.\n");
+        if (file) fclose(file);
+        if (temp) fclose(temp);
+        return;
+    }
+
+    char line[256];
+    int currentID;
+
+    while (fgets(line, sizeof(line), file)) {
+        if (sscanf(line, "%d#", &currentID) == 1 && currentID == delID) {
+            continue;
+        }
+        fputs(line, temp);
+    }
+
+    fclose(file);
+    fclose(temp);
+
+    // Overwrite listFilm.txt
+    remove("listFilm.txt");
+    rename("listFilmtemp.txt", "listFilm.txt");
+
+    printf("Top movie deleted from heap and removed from listFilm.txt\n");
 }
+
 
 void printFilmHeapSorted(FilmHeap *fh) {
     if (fh->size == 0) {
@@ -584,37 +648,40 @@ void printFilmHeapSorted(FilmHeap *fh) {
         return;
     }
 
+    // Backup pointer to heap elements
+    struct Film **backupHeap = malloc(sizeof(struct Film*) * fh->size);
     int backupSize = fh->size;
-    struct Film *backup = malloc(sizeof(struct Film) * backupSize);
     for (int i = 0; i < backupSize; i++) {
-        backup[i] = *(fh->heap[i]);
+        backupHeap[i] = fh->heap[i];
     }
 
+    // Cetak semua elemen dari Max Heap tanpa merusak aslinya
     printf("\nTop Movie List (MAX Heap):\n");
-    while (fh->size > 0) {
-        struct Film *f = fh->heap[0];
-        if (f != NULL && strlen(f->filmTitle) > 0) {
-            printf("Title    : %s\n", f->filmTitle);
-            printf("Genre    : %s\n", f->genre);
-            printf("Year     : %d\n", f->tahun);
-            printf("Rating   : %.1f\n", f->rating);
-            printf("Age Limit: %s\n", f->batasUmur);
-            printf("Duration : %d minutes\n\n", f->durasi);
-        }
 
-        fh->heap[0] = fh->heap[fh->size - 1];
-        fh->size--;
-        if (fh->size > 0) {
-            heapifyDown(fh, 0);
+    // Sort temporary copy of heap by rating descending
+    for (int i = 0; i < backupSize - 1; i++) {
+        for (int j = i + 1; j < backupSize; j++) {
+            if (backupHeap[i]->rating < backupHeap[j]->rating) {
+                struct Film *tmp = backupHeap[i];
+                backupHeap[i] = backupHeap[j];
+                backupHeap[j] = tmp;
+            }
         }
     }
 
     for (int i = 0; i < backupSize; i++) {
-        *(fh->heap[i]) = backup[i];
+        struct Film *f = backupHeap[i];
+        printf("Title    : %s\n", f->filmTitle);
+        printf("Genre    : %s\n", f->genre);
+        printf("Year     : %d\n", f->tahun);
+        printf("Rating   : %.1f\n", f->rating);
+        printf("Age Limit: %s\n", f->batasUmur);
+        printf("Duration : %d minutes\n\n", f->durasi);
     }
-    fh->size = backupSize;
-    free(backup);
+
+    free(backupHeap);  // bebaskan setelah selesai
 }
+
 
 void freeFilmHeap(FilmHeap *fh) {
     for (int i = 0; i < fh->size; i++) {
@@ -630,9 +697,18 @@ void freeFilmHeap(FilmHeap *fh) {
     fh->capacity = 0;
 }
 
-void freeFilmList(struct Film *head);
+void freeFilmList(struct Film *head)
+{
+    struct Film *current = head;
+    while (current != NULL)
+    {
+        struct Film *hapus = current;
+        current = current->next;
+        free(hapus);
+    }
+}
 
-// function untuk main menu; main menu 4: Membeli tiket (Memilih jam, tempat duduk dan metode pembayaran)
+// Seat & Ticket buying helpers
 void selectShowtime(char *chosenTime)
 {
     int choice;
@@ -678,6 +754,39 @@ int selectPaymentMethod()
     }
     return method;
 }
+
+void loadFilmToHeap(FilmHeap *fh, const char *filename) {
+    if (fh == NULL || filename == NULL) {
+        printf("Parameter heap atau nama file tidak valid.\n");
+        return;
+    }
+
+    FILE *file = fopen(filename, "r");
+    if (!file) {
+        printf("Gagal membuka file: %s\n", filename);
+        return;
+    }
+
+    char line[256];
+    int count = 0;
+
+    while (fgets(line, sizeof(line), file)) {
+        int id, tahun, durasi;
+        char title[100], genre[100], batasUmur[10];
+        float rating;
+
+        if (sscanf(line, "%d#%99[^#]#%99[^#]#%d#%f#%9[^#]#%d",
+                   &id, title, genre, &tahun, &rating, batasUmur, &durasi) == 7) {
+            struct Film *newFilm = buatNode(id, title, genre, tahun, rating, batasUmur, durasi);
+            insertFilmToHeap(fh, newFilm); // jangan di-free, heap yang pegang
+            count++;
+        }
+    }
+
+    fclose(file);
+    printf("Total film dimuat ke heap: %d\n", count);
+}
+
 
 const char *getPaymentMethodName(int method)
 {
@@ -727,8 +836,6 @@ int topUpPoints(AppState *state, int method)
     printf("Top-up of Rp%d via %s successful!\n", amount, getPaymentMethodName(method));
     return amount;
 }
-
-int calculatePromoPrice(AppState *state);
 
 void prosesPembelianTiket(struct UserNode *currentUser, struct UserNode *head,
                           AppState *state, const char *bioskop,
@@ -789,49 +896,357 @@ void prosesPembelianTiket(struct UserNode *currentUser, struct UserNode *head,
     }
 }
 
-// function main menu
-void userMenu(struct UserNode *currentUser, struct UserNode *head);
-
-// function untuk int main; menu 2: login
-void login(struct UserNode *head);
-
-// freeList sebelum exit int main
-void freeList(struct UserNode *head);
-
-int main()
+// Main user menu
+void userMenu(struct UserNode *currentUser, struct UserNode *head)
 {
-    struct UserNode *head = loadUser();
-    int choice;
+    int choice, pilihMovie, pilihList, pilihTheater, pilihList2;
+    char selectedBioskop[50] = "-";
+    char selectedFilm[100] = "-";
+    Bioskop *rootBST = NULL;
 
     do
     {
-        printf("\nWelcome to M-tix!\n");
-        printf("1. Sign up\n");
-        printf("2. Login\n");
-        printf("3. Exit\n");
+        printf("\nWelcome to M-tix, %s!\n", currentUser->username);
+        printf("1. About your account\n");
+        printf("2. Movie Theaters\n");
+        printf("3. Movies\n");
+        printf("4. Buy a Ticket\n");
+        printf("5. Exit\n");
         printf("Enter your choice: ");
         scanf("%d", &choice);
 
         switch (choice)
         {
         case 1:
-            signup(&head);
-            saveUsers(head);
+            editAccount(currentUser, head);
             break;
         case 2:
-            login(head);
+        {
+            Bioskop *bioskopList = loadTheaters();
+            rootBST = buildBSTFromList(bioskopList);
+
+            printf("\nMovie Theaters!\n");
+            printf("1. Movie Theater List\n");
+            printf("2. Insert New Movie Theater\n");
+            printf("3. Delete Movie Theater\n");
+            printf("4. Insertion Sort by ID (Descending)\n");
+            printf("5. Search Movie Theater by Name\n");
+            printf("6. Back\n");
+            printf("Enter your choice: ");
+            scanf("%d", &pilihTheater);
+
+            if (pilihTheater == 1)
+            {
+                printf("\nMovie List by Cinema Name!\n");
+                printf("1. Pre-Order\n");
+                printf("2. In-Order\n");
+                printf("3. Post-Order\n");
+                printf("4. Back\n");
+                printf("Enter your choice: ");
+                scanf("%d", &pilihList);
+
+                if (pilihList == 1)
+                {
+                    if (!rootBST) printf("No theaters in BST.\n");
+                    else preOrderTraversal(rootBST);
+                }
+                else if (pilihList == 2)
+                {
+                    if (!rootBST) printf("No theaters in BST.\n");
+                    else inOrderTraversal(rootBST);
+                }
+                else if (pilihList == 3)
+                {
+                    if (!rootBST) printf("No theaters in BST.\n");
+                    else postOrderTraversal(rootBST);
+                }
+                else
+                    printf("Back.\n");
+            }
+            else if (pilihTheater == 2)
+            {
+                int id;
+                char nama[50], alamat[100], mall[50], telp[20];
+
+                printf("Enter theater ID     : ");
+                scanf("%d", &id);
+                getchar();
+
+                printf("Enter theater name   : ");
+                fgets(nama, sizeof(nama), stdin);
+                nama[strcspn(nama, "\n")] = 0;
+
+                printf("Enter mall name      : ");
+                fgets(mall, sizeof(mall), stdin);
+                mall[strcspn(mall, "\n")] = 0;
+
+                printf("Enter address        : ");
+                fgets(alamat, sizeof(alamat), stdin);
+                alamat[strcspn(alamat, "\n")] = 0;
+
+                printf("Enter phone number   : ");
+                fgets(telp, sizeof(telp), stdin);
+                telp[strcspn(telp, "\n")] = 0;
+
+                Bioskop *newNode = createBioskop(id, nama, mall, alamat, telp);
+                rootBST = insertBioskopBST(rootBST, newNode);
+                saveBioskopBST(rootBST);
+                printf("Theater inserted and saved.\n");
+            }
+            else if (pilihTheater == 3)
+            {
+                char nama[50];
+                getchar();
+                printf("Enter theater name to delete: ");
+                fgets(nama, sizeof(nama), stdin);
+                nama[strcspn(nama, "\n")] = 0;
+                rootBST = deleteBioskopBST(rootBST, nama);
+                saveBioskopBST(rootBST);
+                printf("If existed, theater deleted from BST.\n");
+            }
+            else if (pilihTheater == 4)
+            {
+                int count = getBioskopCount(bioskopList);
+                if (count == 0)
+                {
+                    printf("No theaters available.\n");
+                }
+                else
+                {
+                    Bioskop *arr[count];
+                    bioskopToArray(bioskopList, arr);
+                    // Sort Descending by ID (insertion sort)
+                    for (int i = 1; i < count; i++) {
+                        Bioskop *key = arr[i];
+                        int j = i - 1;
+                        while (j >= 0 && arr[j]->bioskopID < key->bioskopID) {
+                            arr[j + 1] = arr[j];
+                            j--;
+                        }
+                        arr[j + 1] = key;
+                    }
+
+                    printf("\nSorted Theater List (Descending by ID):\n");
+                    for (int i = 0; i < count; i++)
+                    {
+                        printf("ID: %d\nNama: %s\nMall: %s\nAlamat: %s\nTelp: %s\n\n",
+                               arr[i]->bioskopID,
+                               arr[i]->bioskopName,
+                               arr[i]->bioskopMall,
+                               arr[i]->bioskopAddress,
+                               arr[i]->numberPhone);
+                    }
+                }
+            }
+            else if (pilihTheater == 5)
+            {
+                char namaBioskop[50];
+                printf("Enter the name of the cinema to search: ");
+                scanf(" %[^\n]", namaBioskop);
+
+                Bioskop *found = searchBioskopBST(rootBST, namaBioskop);
+                if (found)
+                {
+                    printf("Found!\n");
+                    printf("ID: %d\nName: %s\nAddress: %s\nMall: %s\nPhone: %s\n",
+                           found->bioskopID, found->bioskopName, found->bioskopAddress,
+                           found->bioskopMall, found->numberPhone);
+                    strcpy(selectedBioskop, found->bioskopName);
+                    printf("Bioskop '%s' selected for ticket purchase.\n", selectedBioskop);
+                }
+                else
+                {
+                    printf("Not found.\n");
+                }
+            }
+            else
+            {
+                printf("Back.\n");
+            }
+            freeTheaterList(bioskopList);
+            freeBioskopBST(rootBST);
             break;
-        case 3:
-            printf("Thankyou for using our M-Tix Program! Goodbye!\n");
-            break;
-        default:
-            printf("Invalid choice. Please try again.\n");
         }
-    } while (choice != 3);
-    freeList(head);
-    return 0;
+        case 3:
+        {
+            struct Film *filmList = loadFilm();
+            printf("\nMovies!\n");
+            printf("1. Top Movie Rating\n");
+            printf("2. Sort (Ascending)\n");
+            printf("3. Search Movie by ID using Binary Search\n");
+            printf("4. Back\n");
+            printf("Enter your choice: ");
+            scanf("%d", &pilihMovie);
+
+            if (pilihMovie == 1) {
+                FilmHeap filmHeap = {NULL, 0, 0};
+                initFilmHeap(&filmHeap, 10);
+                loadFilmToHeap(&filmHeap, "listFilm.txt");
+
+                do {
+            printf("\nTop Movie Rating!\n");
+            printf("1. Top Movie List (Max Heap)\n");
+            printf("2. Insert New Movie\n");
+            printf("3. Delete Top Movie Data\n");
+            printf("4. Back\n");
+            printf("Enter your choice: ");
+            scanf("%d", &pilihList2);
+
+            if (pilihList2 == 1) {
+                    printFilmHeapSorted(&filmHeap);
+            } else if (pilihList2 == 2) {
+                char title[100], genre[100], ageLimit[10];
+                int year, durasi, filmID;
+                float rating;
+                getchar();
+                printf("Enter film ID           : "); scanf("%d", &filmID); getchar();
+                printf("Enter film title        : "); fgets(title, 100, stdin); title[strcspn(title, "\n")] = 0;
+                printf("Enter genre             : "); fgets(genre, 100, stdin); genre[strcspn(genre, "\n")] = 0;
+                printf("Enter year              : "); scanf("%d", &year);
+                printf("Enter rating            : "); scanf("%f", &rating);
+                printf("Enter age limit         : "); scanf("%s", ageLimit);
+                printf("Enter duration (minutes): "); scanf("%d", &durasi);
+
+                struct Film *newFilm = buatNode(filmID, title, genre, year, rating, ageLimit, durasi);
+                insertFilmToHeap(&filmHeap, newFilm);
+
+                FILE *file = fopen("listFilm.txt", "a");
+                if (file) {
+                    fprintf(file, "%d#%s#%s#%d#%.1f#%s#%d\n",
+                            filmID, title, genre, year, rating, ageLimit, durasi);
+                    fclose(file);
+                    printf("Film inserted to heap and saved to file successfully.\n");
+                } else {
+                    printf("Film inserted to heap but failed to save to file.\n");
+                }
+            } else if (pilihList2 == 3) {
+                deleteTopMovie(&filmHeap);
+                printf("Top movie deleted from heap.\n");
+            } else if (pilihList2 != 4) {
+                printf("Invalid choice. Please try again.\n");
+            }
+
+        } while (pilihList2 != 4);
+
+        freeFilmHeap(&filmHeap);
+    }
+            else if (pilihMovie == 2) {
+                int filmCount = getFilmCount(filmList);
+                if (filmCount == 0) {
+                    printf("No films available.\n");
+                } else {
+                    struct Film* filmArray[filmCount];
+                    linkedListToArray(filmList, filmArray);
+
+                    mergeSortFilm(filmArray, 0, filmCount - 1);
+
+                    printf("\nSorted Movie List (Ascending by Title):\n");
+                    for (int i = 0; i < filmCount; i++) {
+                        printf("ID: %d\nTitle: %s\nGenre: %s\nYear: %d\nRating: %.1f\nAge: %s\nDuration: %d minutes\n\n",
+                            filmArray[i]->filmID, filmArray[i]->filmTitle, filmArray[i]->genre,
+                            filmArray[i]->tahun, filmArray[i]->rating,
+                            filmArray[i]->batasUmur, filmArray[i]->durasi);
+                    }
+                }
+            }
+            else if (pilihMovie == 3) {
+                int filmCount = getFilmCount(filmList);
+                if (filmCount == 0) {
+                    printf("No films available.\n");
+                } else {
+                    struct Film* filmArray[filmCount];
+                    linkedListToArray(filmList, filmArray);
+
+                    quickSort(filmArray, 0, filmCount - 1);
+
+                    int idTarget;
+                    printf("Enter the film ID to search: ");
+                    scanf("%d", &idTarget);
+
+                    struct Film* result = binarySearchFilm(filmArray, filmCount, idTarget);
+                    if (result) {
+                        printf("Found!\n");
+                        printf("Film: %s (%d)\nGenre: %s\nRating: %.1f\n",
+                            result->filmTitle, result->tahun, result->genre, result->rating);
+                        strcpy(selectedFilm, result->filmTitle);
+                        printf("Film '%s' selected for ticket purchase.\n", selectedFilm);
+                    } else {
+                        printf("Film not found.\n");
+                    }
+                }
+            }
+            else
+            {
+                printf("Back to main menu.\n");
+            }
+
+            freeFilmList(filmList);
+            break;
+        }
+        case 4:
+        {
+            int rewardPoints = 50;
+            if (strcmp(selectedBioskop, "-") == 0 || strcmp(selectedFilm, "-") == 0)
+            {
+                printf("Please select a theater and a movie first before purchasing a ticket.\n");
+                break;
+            }
+            AppState appState = {currentUser->balance};
+            prosesPembelianTiket(currentUser, head, &appState, selectedBioskop, selectedFilm, rewardPoints);
+            break;
+        }
+        case 5:
+            printf("Exiting...\n");
+            return;
+        default:
+            printf("Invalid choice. Please try again\n");
+            break;
+        }
+    } while (choice != 5);
 }
 
+void login(struct UserNode *head)
+{
+    char username[20], password[7];
+    printf("Enter your username: ");
+    scanf("%19s", username);
+    printf("Enter your password: ");
+    scanf("%6s", password);
+
+    struct UserNode *current = head;
+    while (current != NULL)
+    {
+        if (strcmp(username, current->username) == 0)
+        {
+            if (strcmp(password, current->password) == 0)
+            {
+                printf("Login successful!\n");
+                userMenu(current, head);
+                return;
+            }
+            else
+            {
+                printf("Incorrect password.\n");
+                return;
+            }
+        }
+        current = current->next;
+    }
+    printf("Username not found. Please sign up first.\n");
+}
+
+void freeList(struct UserNode *head)
+{
+    struct UserNode *current = head;
+    while (current != NULL)
+    {
+        struct UserNode *temp = current;
+        current = current->next;
+        free(temp);
+    }
+}
+
+// Implementations for signup
 void signup(struct UserNode **head)
 {
     struct UserNode *newUserNode = (struct UserNode *)malloc(sizeof(struct UserNode));
@@ -848,6 +1263,7 @@ void signup(struct UserNode **head)
     printf("Enter your 6-digit password : ");
     scanf("%6s", newUserNode->password);
 
+    newUserNode->points = 0;
     newUserNode->balance = 0;
     newUserNode->next = *head;
     *head = newUserNode;
@@ -867,45 +1283,13 @@ void saveUsers(struct UserNode *head)
     struct UserNode *current = head;
     while (current != NULL)
     {
-        fprintf(fp, "%s#%s#%s#%d\n", current->email, current->username,
-                current->password,
-                current->balance);
+        fprintf(fp, "%s#%s#%s#%d#%d\n", current->email, current->username,
+                                        current->password, current->points,
+                                        current->balance);
 
         current = current->next;
     }
     fclose(fp);
-}
-
-void freeTheaterList(struct Bioskop *head)
-{
-    struct Bioskop *current = head;
-    while (current != NULL)
-    {
-        struct Bioskop *temp = current;
-        current = current->next;
-        free(temp);
-    }
-}
-
-void displayTheaters(Bioskop *head)
-{
-    Bioskop *current = head;
-    int index = 1;
-    printf("\nList of Movie Theaters:\n");
-    while (current != NULL)
-    {
-        printf("%d. %s - %s\n", index++, current->bioskopName, current->bioskopMall);
-        current = current->next;
-    }
-}
-
-void seeAccount(struct UserNode *currentUser)
-{
-    printf("\n=== Your Account Information ===\n");
-    printf("Email   : %s\n", currentUser->email);
-    printf("Username: %s\n", currentUser->username);
-    printf("Password: %s\n", currentUser->password);
-    printf("Balance : %d\n", currentUser->balance);
 }
 
 void deleteAccount(struct UserNode **head, struct UserNode *currentUser)
@@ -983,369 +1367,46 @@ void editAccount(struct UserNode *currentUser, struct UserNode *head)
     }
 }
 
-struct Film *buatNode(int filmID, char *filmTitle, char *genre, int tahun, float rating, char *batasUmur, int durasi)
+void seeAccount(struct UserNode *currentUser)
 {
-    struct Film *baru = (struct Film *)malloc(sizeof(struct Film));
-    baru->filmID = filmID;
-    strcpy(baru->filmTitle, filmTitle);
-    strcpy(baru->genre, genre);
-    baru->tahun = tahun;
-    baru->rating = rating;
-    strcpy(baru->batasUmur, batasUmur);
-    baru->durasi = durasi;
-    baru->next = NULL;
-    baru->prev = NULL;
-    return baru;
+    printf("\n=== Your Account Information ===\n");
+    printf("Email   : %s\n", currentUser->email);
+    printf("Username: %s\n", currentUser->username);
+    printf("Password: %s\n", currentUser->password);
+    printf("Points  : %d\n", currentUser->points);
+    printf("Balance : %d\n", currentUser->balance);
 }
 
-void freeFilmList(struct Film *head)
+int main()
 {
-    struct Film *current = head;
-    while (current != NULL)
-    {
-        struct Film *hapus = current;
-        current = current->next;
-        free(hapus);
-    }
-}
-
-void userMenu(struct UserNode *currentUser, struct UserNode *head)
-{
-    int choice, pilihMovie, pilihList, pilihTheater, pilihList2;
-    char selectedBioskop[50] = "-";
-    char selectedFilm[100] = "-";
-    Bioskop *rootBST = NULL;
+    struct UserNode *head = loadUser();
+    int choice;
 
     do
     {
-        printf("\nWelcome to M-tix, %s!\n", currentUser->username);
-        printf("1. About your account\n");
-        printf("2. Movie Theaters\n");
-        printf("3. Movies\n");
-        printf("4. Buy a Ticket\n");
-        printf("5. Exit\n");
+        printf("\nWelcome to M-tix!\n");
+        printf("1. Sign up\n");
+        printf("2. Login\n");
+        printf("3. Exit\n");
         printf("Enter your choice: ");
         scanf("%d", &choice);
 
         switch (choice)
         {
         case 1:
-            editAccount(currentUser, head);
+            signup(&head);
+            saveUsers(head);
             break;
         case 2:
-        {
-            Bioskop *bioskopList = loadTheaters();
-            rootBST = buildBSTFromList(bioskopList);
-
-            printf("\nMovie Theaters!\n");
-            printf("1. Movie Theater List\n");
-            printf("2. Insert New Movie Theater\n");
-            printf("3. Delete Movie Theater\n");
-            printf("4. Insertion Sort by ID (Descending)\n");
-            printf("5. Search Movie Theater by Name\n");
-            printf("6. Back\n");
-            printf("Enter your choice: ");
-            scanf("%d", &pilihTheater);
-
-            if (pilihTheater == 1)
-            {
-                printf("\nMovie List by Cinema Name!\n");
-                printf("1. Pre-Order\n");
-                printf("2. In-Order\n");
-                printf("3. Post-Order\n");
-                printf("4. Back\n");
-                printf("Enter your choice: ");
-                scanf("%d", &pilihList);
-
-                if (pilihList == 1)
-                {
-                    if (!rootBST) printf("No theaters in BST.\n");
-                    else preOrderTraversal(rootBST);
-                }
-                else if (pilihList == 2)
-                {
-                    if (!rootBST) printf("No theaters in BST.\n");
-                    else inOrderTraversal(rootBST);
-                }
-                else if (pilihList == 3)
-                {
-                    if (!rootBST) printf("No theaters in BST.\n");
-                    else postOrderTraversal(rootBST);
-                }
-                else
-                    printf("Back.\n");
-            }
-            else if (pilihTheater == 2)
-            {
-               int id;
-                char nama[50], alamat[100], mall[50], telp[20];
-
-                printf("Enter theater ID     : ");
-                scanf("%d", &id);
-                getchar();
-
-                printf("Enter theater name   : ");
-                fgets(nama, sizeof(nama), stdin);
-                nama[strcspn(nama, "\n")] = 0;
-
-                printf("Enter mall name      : ");
-                fgets(mall, sizeof(mall), stdin);
-                mall[strcspn(mall, "\n")] = 0;
-
-                printf("Enter address        : ");
-                fgets(alamat, sizeof(alamat), stdin);
-                alamat[strcspn(alamat, "\n")] = 0;
-
-                printf("Enter phone number   : ");
-                fgets(telp, sizeof(telp), stdin);
-                telp[strcspn(telp, "\n")] = 0;
-
-                Bioskop *newNode = createBioskop(id, nama, mall, alamat, telp);
-                rootBST = insertBioskopBST(rootBST, newNode);
-                saveBioskopBST(rootBST);
-                printf("Theater inserted and saved.\n");
-            }
-            else if (pilihTheater == 3)
-            {
-                char nama[50];
-                getchar();
-                printf("Enter theater name to delete: ");
-                fgets(nama, sizeof(nama), stdin);
-                nama[strcspn(nama, "\n")] = 0;
-                rootBST = deleteBioskopBST(rootBST, nama);
-                saveBioskopBST(rootBST);
-                printf("If existed, theater deleted from BST.\n");
-            }
-            else if (pilihTheater == 4)
-            {
-                int count = getBioskopCount(bioskopList);
-                if (count == 0)
-                {
-                    printf("No theaters available.\n");
-                }
-                else
-                {
-                    Bioskop *arr[count];
-                    bioskopToArray(bioskopList, arr);
-                    insertionSortBioskopByIDDesc(arr, count);
-
-                    printf("\nSorted Theater List (Descending by ID):\n");
-                    for (int i = 0; i < count; i++)
-                    {
-                        printf("ID: %d\nNama: %s\nMall: %s\nAlamat: %s\nTelp: %s\n\n",
-                               arr[i]->bioskopID,
-                               arr[i]->bioskopName,
-                               arr[i]->bioskopMall,
-                               arr[i]->bioskopAddress,
-                               arr[i]->numberPhone);
-                    }
-                }
-            }
-            else if (pilihTheater == 5)
-            {
-                char namaBioskop[50];
-                printf("Enter the name of the cinema to search: ");
-                scanf(" %[^\n]", namaBioskop);
-
-                Bioskop *found = searchBioskopBST(rootBST, namaBioskop);
-                if (found)
-                {
-                    printf("Found!\n");
-                    printf("ID: %d\nName: %s\nAddress: %s\nMall: %s\nPhone: %s\n",
-                           found->bioskopID, found->bioskopName, found->bioskopAddress,
-                           found->bioskopMall, found->numberPhone);
-                    strcpy(selectedBioskop, found->bioskopName);
-                    printf("Bioskop '%s' selected for ticket purchase.\n", selectedBioskop);
-                }
-                else
-                {
-                    printf("Not found.\n");
-                }
-            }
-            else
-            {
-                printf("Back.\n");
-            }
-            freeTheaterList(bioskopList);
-            freeBioskopBST(rootBST);
+            login(head);
             break;
-        }
-        case 3:{
-            struct Film *filmList = loadFilm();
-            printf("\nMovies!\n");
-            printf("1. Top Movie Rating\n");
-            printf("2. Sort (Ascending)\n");
-            printf("3. Search Movie by ID using Binary Search\n");
-            printf("4. Back\n");
-            printf("Enter your choice: ");
-            scanf("%d", &pilihMovie);
-
-            if (pilihMovie == 1) {
-                FilmHeap filmHeap = {NULL, 0, 0};
-                initFilmHeap(&filmHeap, 10);
-
-                struct Film *temp = filmList;
-                while (temp) {
-                    insertFilmToHeap(&filmHeap, temp);
-                    temp = temp->next;
-                }
-
-                do {
-                    printf("\nTop Movie Rating!\n");
-                    printf("1. Top Movie List (Max Heap)\n");
-                    printf("2. Insert New Movie\n");
-                    printf("3. Delete Top Movie Data\n");
-                    printf("4. Back\n");
-                    printf("Enter your choice: ");
-                    scanf("%d", &pilihList2);
-
-                    if (pilihList2 == 1) {
-                        printFilmHeapSorted(&filmHeap);
-                    } else if (pilihList2 == 2) {
-                        char title[100], genre[100], ageLimit[10];
-                        int year, durasi, filmID;
-                        float rating;
-                        getchar();
-                        printf("Enter film ID           : "); scanf("%d", &filmID); getchar();
-                        printf("Enter film title        : "); fgets(title, 100, stdin); title[strcspn(title, "\n")] = 0;
-                        printf("Enter genre             : "); fgets(genre, 100, stdin); genre[strcspn(genre, "\n")] = 0;
-                        printf("Enter year              : "); scanf("%d", &year);
-                        printf("Enter rating            : "); scanf("%f", &rating);
-                        printf("Enter age limit         : "); scanf("%s", ageLimit);
-                        printf("Enter duration (minutes): "); scanf("%d", &durasi);
-
-                        struct Film *newFilm = buatNode(filmID, title, genre, year, rating, ageLimit, durasi);
-                        insertFilmToHeap(&filmHeap, newFilm);
-
-                        FILE *file = fopen("listFilm.txt", "a");
-                        if (file) {
-                            fprintf(file, "%s#%s#%d#%.1f#%s#%d\n",
-                                newFilm->filmTitle, newFilm->genre, newFilm->tahun,
-                                newFilm->rating, newFilm->batasUmur, newFilm->durasi);
-                            fclose(file);
-                            printf("Film inserted to heap and saved to file successfully.\n");
-                        } else {
-                            printf("Film inserted to heap but failed to save to file.\n");
-                        }
-
-                        free(newFilm);
-                    } else if (pilihList2 == 3) {
-                        deleteTopMovie(&filmHeap);
-                        printf("Top movie deleted from heap.\n");
-                    } else if (pilihList2 != 4) {
-                        printf("Invalid choice. Please try again.\n");
-                    }
-
-                } while (pilihList2 != 4);
-                freeFilmHeap(&filmHeap);
-            }
-            else if (pilihMovie == 2) {
-                int filmCount = getFilmCount(filmList);
-                if (filmCount == 0) {
-                    printf("No films available.\n");
-                } else {
-                    struct Film* filmArray[filmCount];
-                    linkedListToArray(filmList, filmArray);
-
-                    mergeSortFilm(filmArray, 0, filmCount - 1);
-
-                    printf("\nSorted Movie List (Ascending by Title):\n");
-                    for (int i = 0; i < filmCount; i++) {
-                        printf("ID: %d\nTitle: %s\nGenre: %s\nYear: %d\nRating: %.1f\nAge: %s\nDuration: %d minutes\n\n",
-                            filmArray[i]->filmID, filmArray[i]->filmTitle, filmArray[i]->genre,
-                            filmArray[i]->tahun, filmArray[i]->rating,
-                            filmArray[i]->batasUmur, filmArray[i]->durasi);
-                    }
-                }
-            }
-            else if (pilihMovie == 3) {
-                int filmCount = getFilmCount(filmList);
-                if (filmCount == 0) {
-                    printf("No films available.\n");
-                } else {
-                    struct Film* filmArray[filmCount];
-                    linkedListToArray(filmList, filmArray);
-
-                    quickSort(filmArray, 0, filmCount - 1); //untuk searching, BUKAN NOMOR 3
-
-                    int idTarget;
-                    printf("Enter the film ID to search: ");
-                    scanf("%d", &idTarget);
-
-                    struct Film* result = binarySearchFilm(filmArray, filmCount, idTarget);
-                    if (result) {
-                        printf("Found!\n");
-                        printf("Film: %s (%d)\nGenre: %s\nRating: %.1f\n",
-                            result->filmTitle, result->tahun, result->genre, result->rating);
-                    strcpy(selectedFilm, result->filmTitle);
-                    printf("Film '%s' selected for ticket purchase.\n", selectedFilm);
-                    } else {
-                        printf("Film not found.\n");
-                    }
-                }
-            }
-            else {
-                printf("Back.\n");
-            }
-            freeFilmList(filmList);
+        case 3:
+            printf("Thank you for using our M-Tix Program! Goodbye!\n");
             break;
-        }
-        case 4:
-            int rewardPoints = 50;
-            if (strcmp(selectedBioskop, "-") == 0 || strcmp(selectedFilm, "-") == 0)
-            {
-                printf("Please select a theater and a movie first before purchasing a ticket.\n");
-                break;
-            }
-            AppState appState = {currentUser->balance};
-            prosesPembelianTiket(currentUser, head, &appState, selectedBioskop, selectedFilm, rewardPoints);
-            break;
-        case 5:
-            printf("Exiting...\n");
-            return;
         default:
-            printf("Invalid choice. Please try again\n");
+            printf("Invalid choice. Please try again.\n");
         }
-    } while (choice != 5);
-}
-
-void login(struct UserNode *head)
-{
-    char username[20], password[7];
-    printf("Enter your username: ");
-    scanf("%19s", username);
-    printf("Enter your password: ");
-    scanf("%6s", password);
-
-    struct UserNode *current = head;
-    while (current != NULL)
-    {
-        if (strcmp(username, current->username) == 0)
-        {
-            if (strcmp(password, current->password) == 0)
-            {
-                printf("Login successful!\n");
-                userMenu(current, head);
-                return;
-            }
-            else
-            {
-                printf("Incorrect password.\n");
-                return;
-            }
-        }
-        current = current->next;
-    }
-    printf("Username not found. Please sign up first.\n");
-}
-
-void freeList(struct UserNode *head)
-{
-    struct UserNode *current = head;
-    while (current != NULL)
-    {
-        struct UserNode *temp = current;
-        current = current->next;
-        free(temp);
-    }
+    } while (choice != 3);
+    freeList(head);
+    return 0;
 }
