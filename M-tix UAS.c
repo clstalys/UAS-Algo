@@ -23,7 +23,7 @@ typedef struct Bioskop
     char bioskopAddress[100];
     char bioskopMall[50];
     char numberPhone[20];
-    struct Bioskop *next, *prev;  
+    struct Bioskop *next, *prev;
     struct Bioskop *left, *right;
 } Bioskop;
 
@@ -143,7 +143,7 @@ Bioskop *loadTheaters()
 
 void saveBioskopBSTToFile(FILE *fp, Bioskop *root) {
     if (root == NULL) return;
-    
+
     fprintf(fp, "%d#%s#%s#%s#%s\n", root->bioskopID, root->bioskopName,
             root->bioskopMall, root->bioskopAddress, root->numberPhone);
     saveBioskopBSTToFile(fp, root->left);
@@ -356,7 +356,7 @@ struct Film *buatNode(int filmID, char *filmTitle, char *genre, int tahun, float
 
 struct Film *loadFilm()
 {
-    FILE *file = fopen("listFilm.txt", "r"); 
+    FILE *file = fopen("listFilm.txt", "r");
     if (file == NULL)
     {
         printf("Error: Could not open listFilm.txt\n");
@@ -634,7 +634,7 @@ void printFilmHeapSorted(FilmHeap *fh) {
         return;
     }
 
-    struct Film **backupHeap = malloc(sizeof(struct Film*) * fh->size);
+    struct Film **backupHeap = malloc(sizeof(struct Film *) * fh->size);
     int backupSize = fh->size;
     for (int i = 0; i < backupSize; i++) {
         backupHeap[i] = fh->heap[i];
@@ -661,7 +661,7 @@ void printFilmHeapSorted(FilmHeap *fh) {
         printf("Duration : %d minutes\n\n", f->durasi);
     }
 
-    free(backupHeap);  
+    free(backupHeap);
 }
 
 
@@ -760,7 +760,7 @@ void loadFilmToHeap(FilmHeap *fh, const char *filename) {
         if (sscanf(line, "%d#%99[^#]#%99[^#]#%d#%f#%9[^#]#%d",
                    &id, title, genre, &tahun, &rating, batasUmur, &durasi) == 7) {
             struct Film *newFilm = buatNode(id, title, genre, tahun, rating, batasUmur, durasi);
-            insertFilmToHeap(fh, newFilm); 
+            insertFilmToHeap(fh, newFilm);
             count++;
         }
     }
@@ -1388,5 +1388,8 @@ int main()
         }
     } while (choice != 3);
     freeList(head);
+    void freeUserList(struct UserNode *head);
+    void freeFilmList(struct Film *head);
+    void freeBioskopTree(struct Bioskop *root);
     return 0;
 }
