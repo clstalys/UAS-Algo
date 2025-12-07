@@ -15,6 +15,10 @@
 665#Mickey 17#Science Fiction#2025#7.8#13+#130
 958#The Monkey#Horror, Comedy#2025#6.5#17+#100
 112#Paddington in Peru#Animation, Adventure, Family#2025#7.9#SU#95
-510#Warfare#Drama, War#2025#9.2#17+#140
 361#Sinners#Action, Crime#2025#7.0#17+#115
-721#Snowblind#Science Fiction, Thriller#2025#8.0#13+#105
+721#Snowblind#Science Fiction, Thriller#2025#8.0#13+#105tes#lys#2000#8.4#18#188
+lys#capek#2000#8.4#19#100
+999#lys#capek#2000#8.4#18#100
+100#lys#capek#2000#8.4#18#109
+900#lys#capek#9999#9.1#19#100
+104#tes#aja#1999#4.7#20#145
